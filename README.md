@@ -1,10 +1,11 @@
 # Dismantle website
 
-The website of [Dismantle](https://github.com/KamilKozera/dismantle), a Windows app that dims everything on the
+The website of [Dismantle](https://github.com/dismantle-app/dismantle-windows), a Windows app that dims everything on the
 screen except what you're reading. The page works like the app: visitors turn the dimming on themselves and try
 the app's real profiles before they download anything.
 
-Address after publishing: https://kamilkozera.github.io/dismantle-website/
+Address: https://dismantle-app.github.io/ (the repo is named `dismantle-app.github.io`, so GitHub Pages serves it
+at the root of the `dismantle-app` organization). It used to be at `kamilkozera.github.io/dismantle-website`.
 
 ## Files
 

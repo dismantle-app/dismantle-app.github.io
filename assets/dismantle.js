@@ -1,5 +1,5 @@
 // Strona Dismantle przyciemnia się tak jak program.
-// Kształty, wartości domyślne i klawisze pochodzą z aplikacji (repozytorium KamilKozera/dismantle):
+// Kształty, wartości domyślne i klawisze pochodzą z aplikacji (repozytorium dismantle-app/dismantle-windows):
 // zaokrąglone prostokąty z miękką krawędzią, obwódką i poświatą (Rendering/Overlay.hlsl), domyślne profile
 // (Config/AppConfig.cs), prostokąty zdania (Text/TextLayout.cs, MakeSentence), klawisz Dismantle (krótko,
 // przytrzymanie, kombinacje, przeciąganie) i komunikaty OSD (Localization/*.json).

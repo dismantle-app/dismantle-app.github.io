@@ -101,7 +101,7 @@ window.DISMANTLE_STRINGS = {
 
     'faq.title': 'Pytania',
     'faq.free.q': 'Czy to naprawdę za darmo?',
-    'faq.free.a': 'Tak, do użytku osobistego oraz dla szkół, fundacji i instytucji publicznych (licencja PolyForm Noncommercial). Używasz go w pracy, w firmie? <a href="https://github.com/KamilKozera/dismantle/issues/new?title=Commercial%20license">Zapytaj o licencję komercyjną</a>, która wspiera dalszy rozwój.',
+    'faq.free.a': 'Tak, do użytku osobistego oraz dla szkół, fundacji i instytucji publicznych (licencja PolyForm Noncommercial). Używasz go w pracy, w firmie? <a href="https://github.com/dismantle-app/dismantle-windows/issues/new?title=Commercial%20license">Zapytaj o licencję komercyjną</a>, która wspiera dalszy rozwój.',
     'faq.q5': 'Windows ostrzega przed nieznanym wydawcą. Czy to bezpieczne?',
     'faq.a5': 'Dismantle nie jest jeszcze podpisany płatnym certyfikatem, więc przy pierwszym uruchomieniu Windows SmartScreen może pokazać ostrzeżenie. Kliknij „Więcej informacji”, a potem „Uruchom mimo to”. Cały kod źródłowy jest publiczny na GitHubie, a program nie łączy się z internetem.',
     'faq.q2': 'Czy czyta mój ekran?',
