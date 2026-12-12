@@ -20,7 +20,11 @@
   <link rel="icon" href="assets/favicon-32.png" sizes="32x32" type="image/png">
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
   <link rel="stylesheet" href="assets/style.css">
-  <script>document.documentElement.classList.replace('no-js', 'js');</script>
+  <script>
+    // Od razu, przed pierwszym rysowaniem: czy pokazać przycisk demo (w trybie wysokiego kontrastu demo jest wyłączone).
+    document.documentElement.classList.replace('no-js', 'js');
+    if (!matchMedia('(forced-colors: active)').matches) document.documentElement.classList.add('demo-ready');
+  </script>
 </head>
 <body>
   <a class="skip" href="#main" data-i18n="skip">Skip to content</a>
@@ -42,146 +46,131 @@
     <section class="hero" data-window>
       <div class="wrap">
         <h1 class="readable" data-i18n="hero.title">Read one thing at a time.</h1>
-        <p class="lead readable" data-i18n="hero.lead">Dismantle dims everything on your screen except what you're reading: one line, one sentence or one paragraph. Made for people with ADHD, helpful for anyone who reads a lot.</p>
+        <p class="lead readable" data-i18n="hero.lead">Dismantle is a Windows app made for people with ADHD. It dims your screen and keeps only what you're reading bright.</p>
+        <div class="try demo-only">
+          <button type="button" class="btn btn-primary" data-dim-start><span data-i18n="try.start">Dim this page</span></button>
+          <p class="try-hint readable only-pointer" data-try-hint data-i18n-html="try.hint">Try it here first. You can also tap <kbd>Right Ctrl</kbd>: this page works like the app.</p>
+          <p class="try-hint readable only-touch" data-try-hint data-i18n="try.touch">On a phone you can try the idea here. The app itself runs on Windows PCs.</p>
+        </div>
         <div class="actions">
-          <a class="btn btn-primary" href="https://github.com/KamilKozera/dismantle/releases/latest/download/Dismantle-setup.exe" data-download data-i18n="hero.download">Download for Windows</a>
-          <a class="btn btn-quiet" href="https://github.com/KamilKozera/dismantle" data-i18n="hero.github">See it on GitHub</a>
+          <a class="btn btn-quiet" href="https://github.com/KamilKozera/dismantle/releases/latest/download/Dismantle-setup.exe" data-download data-i18n="hero.download">Download for Windows</a>
         </div>
         <p class="download-note readable" data-download-note hidden data-i18n="download.note">The download has started. If Windows warns that the publisher is unknown, click More info, then Run anyway.</p>
         <p class="facts readable" data-i18n="hero.facts">Free for personal use · Windows 10 and 11 · No account, works offline</p>
-
-        <aside class="try card" data-element>
-          <h2 class="try-title readable" data-i18n="try.title">This page works like Dismantle</h2>
-          <p class="readable only-pointer" data-i18n-html="try.text">Move your mouse over any sentence. Tap <kbd>Right Ctrl</kbd> to turn dimming on or off, and hold it to peek at the whole page.</p>
-          <p class="readable only-touch" data-i18n="try.touch">Scroll slowly and the sentence near the middle of the screen stays bright. Tap any text to light it up.</p>
-        </aside>
       </div>
     </section>
 
-    <section class="section" data-window>
+    <section class="section" data-window id="profiles">
       <div class="wrap">
-        <h2 class="readable" data-i18n="why.title">Why it helps</h2>
-        <p class="readable" data-i18n="why.p1">Walls of text pull your attention in every direction. Your eyes jump between lines, you lose your place, and you read the same sentence three times.</p>
-        <p class="readable" data-i18n="why.p2">Dismantle puts a soft, dark layer over the screen and leaves only the part you're reading bright. Everything else is still there, just quieter. Your eyes know where to go next.</p>
-      </div>
-    </section>
-
-    <section class="section" data-window id="modes">
-      <div class="wrap">
-        <h2 class="readable" data-i18n="modes.title">Five ways to focus</h2>
-        <p class="readable" data-i18n="modes.lead">Pick one, or save your favorites as profiles. Click a card to try it on this page.</p>
-        <div class="modes">
-          <button type="button" class="mode-card card" data-element data-try-mode="text">
-            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 10h16M4 14h10" /><rect x="2.5" y="8" width="19" height="4" rx="2" class="fill" /></svg>
-            <span class="mode-name" data-i18n="mode.text">Text under mouse</span>
-            <span class="mode-desc" data-i18n="mode.text.desc">The line, sentence or paragraph under the mouse. Works in any app, also in PDFs and on slides.</span>
-          </button>
-          <button type="button" class="mode-card card" data-element data-try-mode="spotlight">
+        <h2 class="readable" data-i18n="profiles.title">Six ready-made profiles</h2>
+        <p class="readable" data-i18n="profiles.lead">A profile is one way of dimming. The app starts with these six. Click one to try it on this page.</p>
+        <ol class="profiles">
+          <li><button type="button" class="profile-card card" data-element data-try-profile="0" aria-pressed="false" disabled>
+            <span class="profile-num" aria-hidden="true">1</span>
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="4" class="outline" /><circle cx="12" cy="12" r="2.2" class="fill" /></svg>
+            <span class="profile-name" data-i18n="profile.outlined">Outlined spotlight</span>
+            <span class="profile-desc" data-i18n="profile.outlined.desc">A bright box follows the mouse, with a blue outline. This is the one you start with.</span>
+          </button></li>
+          <li><button type="button" class="profile-card card" data-element data-try-profile="1" aria-pressed="false" disabled>
+            <span class="profile-num" aria-hidden="true">2</span>
             <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="4" /><circle cx="12" cy="12" r="2.2" class="fill" /></svg>
-            <span class="mode-name" data-i18n="mode.spotlight">Spotlight</span>
-            <span class="mode-desc" data-i18n="mode.spotlight.desc">A soft bright box follows the mouse.</span>
-          </button>
-          <button type="button" class="mode-card card" data-element data-try-mode="ruler">
+            <span class="profile-name" data-i18n="profile.spotlight">Spotlight</span>
+            <span class="profile-desc" data-i18n="profile.spotlight.desc">A smaller box with soft edges and no outline.</span>
+          </button></li>
+          <li><button type="button" class="profile-card card" data-element data-try-profile="2" aria-pressed="false" disabled>
+            <span class="profile-num" aria-hidden="true">3</span>
             <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="9" width="19" height="6" rx="2" class="fill" /><path d="M2.5 5h19M2.5 19h19" /></svg>
-            <span class="mode-name" data-i18n="mode.ruler">Reading ruler</span>
-            <span class="mode-desc" data-i18n="mode.ruler.desc">A bright strip for reading line by line.</span>
-          </button>
-          <button type="button" class="mode-card card" data-element data-try-mode="element">
+            <span class="profile-name" data-i18n="profile.ruler">Reading ruler</span>
+            <span class="profile-desc" data-i18n="profile.ruler.desc">A bright strip as wide as the window, for reading line by line.</span>
+          </button></li>
+          <li><button type="button" class="profile-card card" data-element data-try-profile="3" aria-pressed="false" disabled>
+            <span class="profile-num" aria-hidden="true">4</span>
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="4" width="19" height="12" rx="2" class="fill" /><path d="M5 7h14M5 10h14M5 13h9M5 19.5h14" /></svg>
+            <span class="profile-name" data-i18n="profile.paragraph">Paragraph under mouse</span>
+            <span class="profile-desc" data-i18n="profile.paragraph.desc">The paragraph under the mouse stays bright. Right Ctrl and the wheel switch to a sentence or a line.</span>
+          </button></li>
+          <li><button type="button" class="profile-card card" data-element data-try-profile="4" aria-pressed="false" disabled>
+            <span class="profile-num" aria-hidden="true">5</span>
             <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3" /><rect x="8" y="8" width="8" height="8" rx="1.5" class="fill" /></svg>
-            <span class="mode-name" data-i18n="mode.element">Element under mouse</span>
-            <span class="mode-desc" data-i18n="mode.element.desc">One image, table or list item at a time.</span>
-          </button>
-          <button type="button" class="mode-card card" data-element data-try-mode="window">
+            <span class="profile-name" data-i18n="profile.element">Element under mouse</span>
+            <span class="profile-desc" data-i18n="profile.element.desc">One image, table, cell or list item.</span>
+          </button></li>
+          <li><button type="button" class="profile-card card" data-element data-try-profile="5" aria-pressed="false" disabled>
+            <span class="profile-num" aria-hidden="true">6</span>
             <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4.5" width="18" height="15" rx="2" /><path d="M3 8.5h18" /></svg>
-            <span class="mode-name" data-i18n="mode.window">Active window</span>
-            <span class="mode-desc" data-i18n="mode.window.desc">Only the window you work in stays bright. On this page: the section under the mouse.</span>
-          </button>
-        </div>
-      </div>
-    </section>
-
-    <section class="section" data-window>
-      <div class="wrap">
-        <h2 class="readable" data-i18n="key.title">One key does it all</h2>
-        <p class="readable" data-i18n="key.lead">No menus to open while you read. Everything starts with one key.</p>
-        <ul class="keys">
-          <li class="key-row" data-element><span class="combo"><kbd data-i18n="kbd.rctrl">Right Ctrl</kbd></span><span class="readable" data-i18n="key.tap">Tap: dimming on or off</span></li>
-          <li class="key-row" data-element><span class="combo"><kbd data-i18n="kbd.rctrl">Right Ctrl</kbd><span class="hold" data-i18n="kbd.hold">hold</span></span><span class="readable" data-i18n="key.hold">Hold: peek at the whole screen</span></li>
-          <li class="key-row" data-element><span class="combo"><kbd data-i18n="kbd.rctrl">Right Ctrl</kbd>+<kbd>M</kbd></span><span class="readable" data-i18n="key.mode">Next mode</span></li>
-          <li class="key-row" data-element><span class="combo"><kbd data-i18n="kbd.rctrl">Right Ctrl</kbd>+<kbd>↓</kbd><kbd>↑</kbd></span><span class="readable" data-i18n="key.next">Next or previous sentence</span></li>
-          <li class="key-row" data-element><span class="combo"><kbd data-i18n="kbd.rctrl">Right Ctrl</kbd>+<kbd>1…9</kbd></span><span class="readable" data-i18n="key.profiles">Switch profiles (in the app)</span></li>
-        </ul>
-        <p class="readable note" data-i18n="key.note">All of these work on this page too, except profiles. Right Ctrl busy with something else? In the app you can pick another key.</p>
-      </div>
-    </section>
-
-    <section class="section" data-window>
-      <div class="wrap">
-        <h2 class="readable" data-i18n="calm.title">Calm by design</h2>
-        <div class="points">
-          <div class="point" data-element><h3 class="readable" data-i18n="calm.private">Private</h3><p class="readable" data-i18n="calm.private.text">Text recognition runs on your computer. No account, no tracking, nothing is sent anywhere.</p></div>
-          <div class="point" data-element><h3 class="readable" data-i18n="calm.light">Light</h3><p class="readable" data-i18n="calm.light.text">Drawn by the graphics card. It never blocks the mouse and uses no CPU while it's off.</p></div>
-          <div class="point" data-element><h3 class="readable" data-i18n="calm.everywhere">Works everywhere</h3><p class="readable" data-i18n="calm.everywhere.text">Browsers, PDFs, Word, OneNote, Notion, slides and chat apps.</p></div>
-          <div class="point" data-element><h3 class="readable" data-i18n="calm.languages">Seven languages</h3><p class="readable" data-i18n="calm.languages.text">English, Polski, Deutsch, Français, Español, Italiano, Русский.</p></div>
-        </div>
-      </div>
-    </section>
-
-    <section class="section" data-window>
-      <div class="wrap">
-        <h2 class="readable" data-i18n="shots.title">Simple to set up</h2>
-        <p class="readable" data-i18n="shots.text">A short tour on the first start, then the app waits quietly in the tray. The settings show what matters first; everything else is one click away.</p>
+            <span class="profile-name" data-i18n="profile.window">Active window</span>
+            <span class="profile-desc" data-i18n="profile.window.desc">Only the window you work in stays bright. On this page: the section under the mouse.</span>
+          </button></li>
+        </ol>
+        <p class="readable note" data-i18n="profiles.note">In the app you switch profiles with Right Ctrl + 1 to 6 or in the tray menu. You can change them and add your own.</p>
         <figure class="shot" data-element>
           <img src="assets/settings-profiles-en.png" width="1084" height="781" loading="lazy" alt="The Dismantle settings window: a list of profiles, a live preview and the five modes" data-i18n-alt="shots.alt" data-i18n-src="shots.src">
+          <figcaption class="readable" data-i18n="shots.caption">Profiles in the app's settings, with a live preview.</figcaption>
         </figure>
       </div>
     </section>
 
-    <section class="section" data-window id="license">
+    <section class="section" data-window id="keys">
       <div class="wrap">
-        <h2 class="readable" data-i18n="license.title">Free for personal use</h2>
-        <p class="readable" data-i18n="license.text">Dismantle is free for personal use and for schools, charities and public institutions, under the PolyForm Noncommercial license.</p>
-        <p class="readable" data-i18n="license.commercial">Using it at work in a company? A commercial license is available, and it supports further development.</p>
-        <div class="actions">
-          <a class="btn btn-quiet" href="https://github.com/KamilKozera/dismantle/issues/new?title=Commercial%20license" data-i18n="license.button">Ask about a commercial license</a>
-        </div>
+        <h2 class="readable" data-i18n="key.title">One key: Right Ctrl</h2>
+        <p class="readable" data-i18n="key.lead">Everything starts with one key, so you don't hunt for menus while you read. In the app you can pick another key.</p>
+        <ul class="keys">
+          <li class="key-row" data-element><span class="combo"><kbd data-i18n="kbd.rctrl">Right Ctrl</kbd></span><span class="readable" data-i18n="key.tap">Tap: dimming on or off</span></li>
+          <li class="key-row" data-element><span class="combo"><kbd data-i18n="kbd.rctrl">Right Ctrl</kbd><span class="hold" data-i18n="kbd.hold">hold</span></span><span class="readable" data-i18n="key.hold">Hold: peek at the whole screen</span></li>
+          <li class="key-row" data-element><span class="combo"><kbd data-i18n="kbd.rctrl">Right Ctrl</kbd>+<kbd>M</kbd></span><span class="readable" data-i18n="key.mode">Next mode</span></li>
+          <li class="key-row" data-element><span class="combo"><kbd data-i18n="kbd.rctrl">Right Ctrl</kbd>+<kbd>↓</kbd><kbd>↑</kbd></span><span class="readable" data-i18n="key.next">Next or previous piece of text</span></li>
+          <li class="key-row" data-element><span class="combo"><kbd data-i18n="kbd.rctrl">Right Ctrl</kbd>+<span class="hold" data-i18n="kbd.wheel">wheel or drag</span></span><span class="readable" data-i18n="key.size">Bigger or smaller bright area</span></li>
+          <li class="key-row" data-element><span class="combo"><kbd data-i18n="kbd.rctrl">Right Ctrl</kbd>+<kbd>1…6</kbd></span><span class="readable" data-i18n="key.profiles">Switch profile (in the app only)</span></li>
+        </ul>
+        <p class="readable note" data-i18n="key.note">On this page everything works except Right Ctrl + a number: in a browser, Ctrl + a number switches tabs.</p>
       </div>
     </section>
 
-    <section class="section" data-window>
+    <section class="section" data-window id="good-to-know">
+      <div class="wrap">
+        <h2 class="readable" data-i18n="know.title">Good to know before you download</h2>
+        <ul class="know">
+          <li data-element><p class="readable"><strong data-i18n="know.windows">Windows only.</strong> <span data-i18n="know.windows.text">Windows 10 (version 2004 or newer) or Windows 11, 64-bit. There's no Mac, Linux or phone version yet.</span></p></li>
+          <li data-element><p class="readable"><strong data-i18n="know.ocr">Text mode reads the screen.</strong> <span data-i18n="know.ocr.text">It uses the text recognition built into Windows (OCR), so it works in browsers, PDFs, Word, slides and chat apps, even on scanned pages. It needs a language with text recognition, which usually comes with your Windows language.</span></p></li>
+          <li data-element><p class="readable"><strong data-i18n="know.time">Sometimes it needs a moment.</strong> <span data-i18n="know.time.text">After you scroll, finding the text again takes up to about a second. Very small or decorative fonts can be misread. On this page the text comes straight from the page, so here it's instant.</span></p></li>
+          <li data-element><p class="readable"><strong data-i18n="know.private">Private.</strong> <span data-i18n="know.private.text">Nothing leaves your computer: no account, no internet, no tracking.</span></p></li>
+          <li data-element><p class="readable"><strong data-i18n="know.light">Light.</strong> <span data-i18n="know.light.text">The graphics card draws the dimming. It never blocks the mouse, and while it's off the app uses no CPU.</span></p></li>
+          <li data-element><p class="readable"><strong data-i18n="know.capture">Not in screenshots.</strong> <span data-i18n="know.capture.text">The dimming is hidden from screen capture, so it doesn't get in the way of text recognition. That's why screenshots and screen sharing don't show it.</span></p></li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="section" data-window id="faq">
       <div class="wrap">
         <h2 class="readable" data-i18n="faq.title">Questions</h2>
         <details data-element>
-          <summary class="readable" data-i18n="faq.q1">Does it work on Mac or Linux?</summary>
-          <p class="readable" data-i18n="faq.a1">Not yet. Dismantle is made for Windows 10 (version 2004 or newer) and Windows 11.</p>
+          <summary class="readable" data-i18n="faq.free.q">Is it really free?</summary>
+          <p class="readable" data-i18n-html="faq.free.a">Yes, for personal use and for schools, charities and public institutions (PolyForm Noncommercial license). Using it at work in a company? <a href="https://github.com/KamilKozera/dismantle/issues/new?title=Commercial%20license">Ask about a commercial license</a>, which supports further development.</p>
+        </details>
+        <details data-element>
+          <summary class="readable" data-i18n="faq.q5">Windows warns about an unknown publisher. Is it safe?</summary>
+          <p class="readable" data-i18n="faq.a5">Dismantle isn't signed with a paid certificate yet, so Windows SmartScreen may warn the first time you run it. Click More info, then Run anyway. The whole source code is public on GitHub, and the app doesn't connect to the internet.</p>
         </details>
         <details data-element>
           <summary class="readable" data-i18n="faq.q2">Does it read my screen?</summary>
           <p class="readable" data-i18n="faq.a2">Only in the text mode, and only on your computer. The recognized text stays in memory and is not sent anywhere.</p>
         </details>
         <details data-element>
-          <summary class="readable" data-i18n="faq.q3">Will it slow my computer down?</summary>
-          <p class="readable" data-i18n="faq.a3">No. The dimming is drawn by the graphics card, and while it's off the app just waits in the tray.</p>
-        </details>
-        <details data-element>
-          <summary class="readable" data-i18n="faq.q4">Is it really free?</summary>
-          <p class="readable" data-i18n="faq.a4">Yes, for personal use and for noncommercial organizations. Companies need a commercial license.</p>
-        </details>
-        <details data-element>
-          <summary class="readable" data-i18n="faq.q5">Windows warns about an unknown publisher. Is it safe?</summary>
-          <p class="readable" data-i18n="faq.a5">Dismantle isn't signed with a paid certificate yet, so Windows SmartScreen may warn the first time you run it. Click More info, then Run anyway. The whole source code is public on GitHub, and the app doesn't connect to the internet.</p>
+          <summary class="readable" data-i18n="faq.remove.q">How do I remove it?</summary>
+          <p class="readable" data-i18n="faq.remove.a">In Windows Settings, open Apps, find Dismantle and choose Uninstall.</p>
         </details>
       </div>
     </section>
 
-    <section class="section cta" data-window>
+    <section class="section cta" data-window id="download">
       <div class="wrap">
         <h2 class="readable" data-i18n="cta.title">Ready to try it?</h2>
-        <p class="readable" data-i18n="cta.text">Download it, tap Right Ctrl, and read one sentence at a time.</p>
+        <p class="readable" data-i18n="cta.text">Download it, tap Right Ctrl, and read one piece at a time.</p>
         <div class="actions">
           <a class="btn btn-primary" href="https://github.com/KamilKozera/dismantle/releases/latest/download/Dismantle-setup.exe" data-download data-i18n="hero.download">Download for Windows</a>
         </div>
         <p class="download-note readable" data-download-note hidden data-i18n="download.note">The download has started. If Windows warns that the publisher is unknown, click More info, then Run anyway.</p>
+        <p class="facts readable" data-i18n="cta.facts">About 55 MB · No admin rights needed · Remove it any time in Windows Settings</p>
       </div>
     </section>
   </main>
@@ -195,17 +184,19 @@
     </div>
   </footer>
 
-  <!-- Pasek sterowania przyciemnianiem (jak menu w zasobniku programu); zawsze jasny, ponad nakładką. -->
+  <!-- Pasek jak menu programu w zasobniku: włącz/wyłącz i profile. Pojawia się dopiero, gdy ktoś sam włączy przyciemnianie. -->
   <div class="demo-bar" role="toolbar" aria-label="Dimming" data-i18n-aria="bar.label" hidden>
-    <button type="button" class="demo-toggle" aria-pressed="true" aria-label="Dimming" data-i18n-aria="bar.toggle"><span class="led" aria-hidden="true"></span><span class="demo-state" data-i18n="bar.toggle">Dimming</span></button>
-    <div class="demo-modes" role="group" aria-label="Mode" data-i18n-aria="bar.mode">
-      <button type="button" aria-pressed="false" data-mode="text" data-i18n-title="mode.text"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 10h16M4 14h10" /><rect x="2.5" y="8" width="19" height="4" rx="2" class="fill" /></svg></button>
-      <button type="button" aria-pressed="false" data-mode="spotlight" data-i18n-title="mode.spotlight"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="4" /><circle cx="12" cy="12" r="2.2" class="fill" /></svg></button>
-      <button type="button" aria-pressed="false" data-mode="ruler" data-i18n-title="mode.ruler"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="9" width="19" height="6" rx="2" class="fill" /><path d="M2.5 5h19M2.5 19h19" /></svg></button>
-      <button type="button" aria-pressed="false" data-mode="element" data-i18n-title="mode.element"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3" /><rect x="8" y="8" width="8" height="8" rx="1.5" class="fill" /></svg></button>
-      <button type="button" aria-pressed="false" data-mode="window" data-i18n-title="mode.window"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4.5" width="18" height="15" rx="2" /><path d="M3 8.5h18" /></svg></button>
+    <button type="button" class="demo-toggle" aria-pressed="false"><span class="led" aria-hidden="true"></span><span class="demo-state" data-i18n="bar.toggle">Dimming</span><kbd class="demo-key" data-i18n="kbd.rctrl">Right Ctrl</kbd></button>
+    <div class="demo-profiles" role="group" aria-label="Profile" data-i18n-aria="bar.profile">
+      <button type="button" aria-pressed="false" data-profile="0" data-i18n-title="profile.outlined">1</button>
+      <button type="button" aria-pressed="false" data-profile="1" data-i18n-title="profile.spotlight">2</button>
+      <button type="button" aria-pressed="false" data-profile="2" data-i18n-title="profile.ruler">3</button>
+      <button type="button" aria-pressed="false" data-profile="3" data-i18n-title="profile.paragraph">4</button>
+      <button type="button" aria-pressed="false" data-profile="4" data-i18n-title="profile.element">5</button>
+      <button type="button" aria-pressed="false" data-profile="5" data-i18n-title="profile.window">6</button>
     </div>
-    <div class="demo-units" role="group" aria-label="Light up" data-i18n-aria="bar.unit">
+    <span class="demo-name" aria-hidden="true"></span>
+    <div class="demo-units" role="group" aria-label="Light up" data-i18n-aria="bar.unit" hidden>
       <button type="button" aria-pressed="false" data-unit="line" data-i18n="unit.line">Line</button>
       <button type="button" aria-pressed="false" data-unit="sentence" data-i18n="unit.sentence">Sentence</button>
       <button type="button" aria-pressed="false" data-unit="paragraph" data-i18n="unit.paragraph">Paragraph</button>
