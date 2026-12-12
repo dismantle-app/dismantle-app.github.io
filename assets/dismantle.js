@@ -1,7 +1,9 @@
 // Strona Dismantle przyciemnia się tak jak program.
 // Kształty, wartości domyślne i klawisze pochodzą z aplikacji (repozytorium KamilKozera/dismantle):
-// zaokrąglone prostokąty z miękką krawędzią (Rendering/Overlay.hlsl), domyślne profile (Config/AppConfig.cs),
-// prostokąty zdania (Text/TextLayout.cs, MakeSentence) i klawisz Dismantle (krótko, przytrzymanie, kombinacje).
+// zaokrąglone prostokąty z miękką krawędzią, obwódką i poświatą (Rendering/Overlay.hlsl), domyślne profile
+// (Config/AppConfig.cs), prostokąty zdania (Text/TextLayout.cs, MakeSentence), klawisz Dismantle (krótko,
+// przytrzymanie, kombinacje, przeciąganie) i komunikaty OSD (Localization/*.json).
+// Jak w programie nic nie przyciemnia się samo: przyciemnianie włącza odwiedzający (przycisk albo prawy Ctrl).
 (() => {
   'use strict';
 
@@ -11,22 +13,31 @@
   const forcedColors = window.matchMedia('(forced-colors: active)');
   const touchFirst = window.matchMedia('(hover: none), (pointer: coarse)');
 
-  const MODES = ['spotlight', 'ruler', 'text', 'element', 'window'];
+  const MODES = ['spotlight', 'ruler', 'text', 'element', 'window']; // kolejność jak FocusController.NextMode
   const UNITS = ['line', 'sentence', 'paragraph'];
-  // Domyślne profile programu (AppConfig.CreateDefaultProfiles), rozmiary w pikselach CSS.
-  const DEFAULTS = {
-    spotlight: { width: 760, height: 200, radius: 18, feather: 28, opacity: 0.72 },
-    ruler: { height: 96, radius: 10, feather: 14, opacity: 0.75 },
-    text: { pad: 5, radius: 10, feather: 14, opacity: 0.75 },
-    element: { pad: 6, radius: 10, feather: 10, opacity: 0.75 },
-    window: { radius: 8, feather: 0, opacity: 0.6 },
+  // Domyślne profile programu (AppConfig.CreateDefaultProfiles + wartości domyślne z Profile.cs).
+  // W programie rozmiary są w pikselach logicznych (DIP), tu w pikselach CSS: to ta sama skala.
+  const BASE = {
+    width: 760, height: 200, radius: 18, feather: 28, dim: '#000000', opacity: 0.72,
+    border: '#5AB4FF', borderWidth: 0, borderOpacity: 0.9, glow: 0,
+    smoothing: 0.07, deadZone: 3, unit: 'paragraph', pad: 6,
   };
-  const INTRO_LOOK = { radius: 18, feather: 28, opacity: 0.72 };
+  const PROFILES = [
+    { key: 'outlined', mode: 'spotlight', width: 1000, height: 360, radius: 22, feather: 8, dim: '#0B1220', opacity: 0.8, borderWidth: 2, glow: 14 },
+    { key: 'spotlight', mode: 'spotlight', width: 760, height: 200, radius: 18, feather: 28, opacity: 0.72 },
+    { key: 'ruler', mode: 'ruler', height: 96, radius: 10, feather: 14, opacity: 0.75 },
+    { key: 'paragraph', mode: 'text', unit: 'paragraph', pad: 8, radius: 10, feather: 14, opacity: 0.75, smoothing: 0.06 },
+    { key: 'element', mode: 'element', pad: 6, radius: 10, feather: 10, opacity: 0.75, smoothing: 0.06 },
+    { key: 'window', mode: 'window', radius: 8, feather: 0, opacity: 0.6, smoothing: 0.09 },
+  ].map((p) => ({ ...BASE, ...p }));
+  // Wskazówka przy pierwszej wizycie: słabsze przyciemnienie niż demo, jasny tylko przycisk z podpisem
+  // i delikatna, nieruchoma poświata w kolorze logo.
+  const CUE_LOOK = { radius: 16, feather: 24, dim: '#000000', opacity: 0.42, border: '#F7EBD3', borderWidth: 0, borderOpacity: 0.5, glow: 18 };
+  const CUE_DELAY = 600;      // ms po wejściu na stronę
+  const CUE_SMOOTHING = 0.12; // s, przejście od wskazówki do demo
   const SENTENCE_FEATHER = 4; // jak w FocusController: zdanie ma ostrzejszą krawędź
-  const SMOOTHING = 0.06;     // s, jak szybko jasne pole dogania cel
-  const FADE = 0.14;          // s, pojawianie się i znikanie
-  const HOLD_MS = 300;        // dłuższe przytrzymanie prawego Ctrl = zerknięcie
-  const DEAD_ZONE = 3;        // px, prostokąt i linijka ignorują mniejsze ruchy
+  const FADE = 0.14;          // s, FadeMs programu
+  const HOLD_MS = 300;        // HoldDelayMs: dłuższe przytrzymanie prawego Ctrl = zerknięcie
   const MAX_HOLES = 8;
   const STORE_KEY = 'dismantle-site';
 
@@ -37,6 +48,7 @@
   const inside = (r, p, tx, ty) => p.x >= r.l - tx && p.x <= r.r + tx && p.y >= r.t - ty && p.y <= r.b + ty;
   const visible = (el) => el.getClientRects().length > 0;
   const outsideDemo = (el) => el && !el.closest('.demo-bar, .osd');
+  const rgb = (hex) => { const n = parseInt(hex.slice(1), 16); return [(n >> 16 & 255) / 255, (n >> 8 & 255) / 255, (n & 255) / 255]; };
 
   // ---------------- Ustawienia zapamiętane w tej przeglądarce ----------------
 
@@ -44,34 +56,43 @@
     try { return JSON.parse(localStorage.getItem(STORE_KEY)) || {}; } catch { return {}; }
   }
   const stored = readStore();
+  const firstProfile = Number.isInteger(stored.profile) && stored.profile >= 0 && stored.profile < PROFILES.length ? stored.profile : 0;
 
   const state = {
-    on: stored.on !== false,
-    mode: MODES.includes(stored.mode) ? stored.mode : 'text',
-    unit: UNITS.includes(stored.unit) ? stored.unit : 'sentence',
+    on: false,          // jak program (startEnabled = false): przyciemnianie zawsze zaczyna wyłączone
+    profile: firstProfile,
+    mode: PROFILES[firstProfile].mode,
     lang: 'en',
     langChosen: stored.lang === 'en' || stored.lang === 'pl',
-    profiles: JSON.parse(JSON.stringify(DEFAULTS)),
+    cueSeen: stored.cueSeen === true,
+    profiles: PROFILES.map((p) => ({ ...p })), // zmiany kółkiem i przeciąganiem żyją do zamknięcia karty
     peek: false,
+    cue: false,         // wskazówka przy pierwszej wizycie
+    started: false,     // czy ktoś już włączył przyciemnianie podczas tej wizyty (wtedy widać pasek)
     touch: touchFirst.matches,
     pointer: null,      // ostatnia pozycja myszy (px okna)
     anchor: null,       // pozycja prostokąta i linijki po martwej strefie
     read: null,         // dotyk: linia czytania jako ułamek okna {fx, fy}
-    intro: true,        // zanim ktoś ruszy myszą: jasna jest sekcja na górze
     pinned: null,       // fragment wybrany klawiszami albo fokusem; wygrywa, dopóki mysz się nie ruszy
     pinnedAt: null,
     lastText: null,     // ostatnie zaznaczenie tekstu (dla następnego / poprzedniego)
     lastElement: null,
     elementChain: null, elementBase: null, elementLevel: 0,
+    resize: null,       // rozciąganie myszą (prawy Ctrl + przeciągnij)
     target: null,       // dokąd zmierza jasne pole
     current: null,      // gdzie jest teraz (płynne przejście)
     vis: 0,             // 0 = nakładka niewidoczna, 1 = pełna
     snap: true,
   };
+  const prof = () => state.profiles[state.profile];
 
   function save() {
     try {
-      localStorage.setItem(STORE_KEY, JSON.stringify({ on: state.on, mode: state.mode, unit: state.unit, lang: state.langChosen ? state.lang : undefined }));
+      localStorage.setItem(STORE_KEY, JSON.stringify({
+        profile: state.profile,
+        lang: state.langChosen ? state.lang : undefined,
+        cueSeen: state.cueSeen || undefined,
+      }));
     } catch { /* bez dostępu do pamięci ustawienia żyją do zamknięcia karty */ }
   }
 
@@ -105,6 +126,8 @@
     if (s == null) s = key;
     return s.replace(/\{(\d)\}/g, (_, i) => String(args[Number(i)] ?? ''));
   }
+
+  const profileName = (i) => t('profile.' + PROFILES[i].key);
 
   function initialLang() {
     const asked = new URLSearchParams(location.search).get('lang');
@@ -223,16 +246,19 @@
     return rows.sort((a, b) => a.t - b.t);
   }
 
+  function clientRects(range) {
+    return Array.from(range.getClientRects())
+      .filter((r) => r.width > 0.5 && r.height > 0.5)
+      .map((r) => ({ l: r.left, t: r.top, r: r.right, b: r.bottom }));
+  }
+
   function rowsOf(info, start, end) {
     const range = document.createRange();
     const a = locate(info, start, false);
     const b = locate(info, end, true);
     range.setStart(a.node, a.offset);
     range.setEnd(b.node, b.offset);
-    const rects = Array.from(range.getClientRects())
-      .filter((r) => r.width > 0.5 && r.height > 0.5)
-      .map((r) => ({ l: r.left, t: r.top, r: r.right, b: r.bottom }));
-    return groupRows(rects);
+    return groupRows(clientRects(range));
   }
 
   const sameRow = (a, b) => { const c = (a.t + a.b) / 2; return c >= b.t && c <= b.b; };
@@ -274,7 +300,7 @@
     const sentences = info.sentences.map((s) => ({ ...s, rows: rowsOf(info, s.start, s.end) })).filter((s) => s.rows.length);
     if (!sentences.length) return null;
     const rows = groupRows(sentences.flatMap((s) => s.rows));
-    const pad = state.profiles.text.pad;
+    const pad = prof().pad;
     const byIndex = pick.index != null;
     if (unit === 'paragraph') {
       const all = union(rows);
@@ -304,6 +330,8 @@
   // ---------------- Nakładka: WebGL (ten sam wzór co shader programu), awaryjnie Canvas 2D ----------------
 
   const VERTEX = 'attribute vec2 p;void main(){gl_Position=vec4(p,0.0,1.0);}';
+  // Overlay.hlsl: odległość (SDF) od najbliższego okienka -> przyciemnienie z miękką krawędzią, potem obwódka
+  // (pierścień od krawędzi na zewnątrz) i poświata; wynik z alfą przemnożoną, jak w DirectComposition.
   const FRAGMENT = `
 #ifdef GL_FRAGMENT_PRECISION_HIGH
 precision highp float;
@@ -315,7 +343,10 @@ uniform vec4 uHoles[${MAX_HOLES}];
 uniform float uRadius[${MAX_HOLES}];
 uniform int uCount;
 uniform float uFeather;
-uniform float uAlpha;
+uniform vec4 uDim;
+uniform vec4 uBorder;
+uniform float uBorderWidth;
+uniform float uGlow;
 float roundRect(vec2 p, vec2 c, vec2 h, float r) {
   r = min(r, min(h.x, h.y));
   vec2 q = abs(p - c) - h + r;
@@ -329,8 +360,25 @@ void main() {
     vec4 h = uHoles[i];
     d = min(d, roundRect(p, (h.xy + h.zw) * 0.5, max((h.zw - h.xy) * 0.5, 0.0), uRadius[i]));
   }
-  gl_FragColor = vec4(0.0, 0.0, 0.0, uAlpha * smoothstep(0.0, max(uFeather, 1.0), d));
+  float dimAlpha = uDim.a * smoothstep(0.0, max(uFeather, 1.0), d);
+  vec3 color = uDim.rgb * dimAlpha;
+  float alpha = dimAlpha;
+  if (uBorder.a > 0.0 && uCount > 0) {
+    float ring = 0.0;
+    if (uBorderWidth > 0.0) ring = clamp(min(d + 0.5, uBorderWidth - d + 0.5), 0.0, 1.0);
+    float glow = 0.0;
+    if (uGlow > 0.0 && d > 0.0) {
+      float g = max(d - uBorderWidth, 0.0) / uGlow;
+      glow = 0.65 * exp(-g * g * 2.5);
+    }
+    float borderAlpha = uBorder.a * clamp(max(ring, glow), 0.0, 1.0);
+    color = uBorder.rgb * borderAlpha + color * (1.0 - borderAlpha);
+    alpha = borderAlpha + alpha * (1.0 - borderAlpha);
+  }
+  gl_FragColor = vec4(color, alpha);
 }`;
+
+  const hasBorder = (lk) => lk.borderWidth > 0.01 || lk.glow > 0.01;
 
   function glPainter(gl) {
     const compile = (type, src) => {
@@ -354,15 +402,16 @@ void main() {
     gl.enableVertexAttribArray(at);
     gl.vertexAttribPointer(at, 2, gl.FLOAT, false, 0, 0);
     const u = (name) => gl.getUniformLocation(prog, name);
-    const uSize = u('uSize'), uHoles = u('uHoles'), uRadius = u('uRadius'), uCount = u('uCount'), uFeather = u('uFeather'), uAlpha = u('uAlpha');
+    const uSize = u('uSize'), uHoles = u('uHoles'), uRadius = u('uRadius'), uCount = u('uCount'), uFeather = u('uFeather');
+    const uDim = u('uDim'), uBorder = u('uBorder'), uBorderWidth = u('uBorderWidth'), uGlow = u('uGlow');
     const holes = new Float32Array(MAX_HOLES * 4);
     const radii = new Float32Array(MAX_HOLES);
-    return (list, feather, alpha, dpr) => {
+    return (list, lk, vis, dpr) => {
       const c = gl.canvas;
       gl.viewport(0, 0, c.width, c.height);
       gl.clearColor(0, 0, 0, 0);
       gl.clear(gl.COLOR_BUFFER_BIT);
-      if (alpha <= 0.001) return;
+      if (!lk || vis * lk.opacity <= 0.001) return;
       const n = Math.min(list.length, MAX_HOLES);
       for (let i = 0; i < n; i++) {
         const h = list[i];
@@ -373,33 +422,46 @@ void main() {
       gl.uniform4fv(uHoles, holes);
       gl.uniform1fv(uRadius, radii);
       gl.uniform1i(uCount, n);
-      gl.uniform1f(uFeather, feather * dpr);
-      gl.uniform1f(uAlpha, alpha);
+      gl.uniform1f(uFeather, lk.feather * dpr);
+      gl.uniform4f(uDim, lk.dim[0], lk.dim[1], lk.dim[2], lk.opacity * vis);
+      gl.uniform4f(uBorder, lk.border[0], lk.border[1], lk.border[2], hasBorder(lk) ? lk.borderOpacity * vis : 0);
+      gl.uniform1f(uBorderWidth, lk.borderWidth * dpr);
+      gl.uniform1f(uGlow, lk.glow * dpr);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     };
   }
 
-  // Bez WebGL: te same okienka, tylko bez miękkiej krawędzi.
+  // Bez WebGL: te same okienka i obwódka, tylko bez miękkiej krawędzi i poświaty.
   function ctxPainter(ctx) {
-    return (list, feather, alpha, dpr) => {
+    const css = (c, a) => `rgba(${Math.round(c[0] * 255)}, ${Math.round(c[1] * 255)}, ${Math.round(c[2] * 255)}, ${a})`;
+    const shape = (h, grow) => {
+      const l = h.l - grow, tp = h.t - grow, w = h.r - h.l + 2 * grow, ht = h.b - h.t + 2 * grow;
+      if (w <= 0 || ht <= 0) return;
+      if (ctx.roundRect) ctx.roundRect(l, tp, w, ht, Math.min(h.radius + grow, w / 2, ht / 2));
+      else ctx.rect(l, tp, w, ht);
+    };
+    return (list, lk, vis, dpr) => {
       const c = ctx.canvas;
       ctx.setTransform(1, 0, 0, 1, 0, 0);
       ctx.globalCompositeOperation = 'source-over';
       ctx.clearRect(0, 0, c.width, c.height);
-      if (alpha <= 0.001) return;
-      ctx.fillStyle = `rgba(0, 0, 0, ${alpha})`;
+      if (!lk || vis * lk.opacity <= 0.001) return;
+      const holes = list.slice(0, MAX_HOLES);
+      ctx.fillStyle = css(lk.dim, lk.opacity * vis);
       ctx.fillRect(0, 0, c.width, c.height);
       ctx.globalCompositeOperation = 'destination-out';
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.beginPath();
-      for (const h of list.slice(0, MAX_HOLES)) {
-        const w = h.r - h.l;
-        const ht = h.b - h.t;
-        if (w <= 0 || ht <= 0) continue;
-        if (ctx.roundRect) ctx.roundRect(h.l, h.t, w, ht, Math.min(h.radius, w / 2, ht / 2));
-        else ctx.rect(h.l, h.t, w, ht);
-      }
+      for (const h of holes) shape(h, 0);
       ctx.fill();
+      ctx.globalCompositeOperation = 'source-over';
+      if (lk.borderWidth > 0.01) {
+        ctx.strokeStyle = css(lk.border, lk.borderOpacity * vis);
+        ctx.lineWidth = lk.borderWidth;
+        ctx.beginPath();
+        for (const h of holes) shape(h, lk.borderWidth / 2);
+        ctx.stroke();
+      }
     };
   }
 
@@ -439,10 +501,14 @@ void main() {
   function startDemo() {
     const bar = document.querySelector('.demo-bar');
     const osdEl = document.querySelector('.osd');
-    if (forcedColors.matches || !bar) return null;
-    const overlay = createOverlay();
-    if (!overlay) return null;
+    const startButton = document.querySelector('[data-dim-start]');
+    const overlay = !forcedColors.matches && bar ? createOverlay() : null;
+    if (!overlay) {
+      root.classList.remove('demo-ready'); // bez demo zostaje zwykła strona z przyciskiem pobierania
+      return null;
+    }
     const canvas = overlay.canvas;
+    root.classList.add('demo-ready');
 
     function fit() {
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -457,31 +523,46 @@ void main() {
       }
     }
 
-    const active = () => state.on || state.peek;
+    // Czy przyciemnienie jest teraz na ekranie (jak IsOverlayVisible w programie).
+    const dimmed = () => (state.on ? !state.peek : state.peek);
+    const active = () => state.on || state.peek || state.cue;
 
-    function look(mode, unit = state.unit) {
-      const p = state.profiles[mode];
-      const feather = mode === 'text' && unit === 'sentence' ? Math.min(p.feather, SENTENCE_FEATHER) : p.feather;
-      return { radius: p.radius, feather, opacity: p.opacity };
+    function look(mode = state.mode) {
+      const p = prof();
+      const feather = mode === 'text' && p.unit === 'sentence' ? Math.min(p.feather, SENTENCE_FEATHER) : p.feather;
+      return { radius: p.radius, feather, dim: p.dim, opacity: p.opacity, border: p.border, borderWidth: p.borderWidth, borderOpacity: p.borderOpacity, glow: p.glow };
     }
 
+    // Mysz, linia czytania na dotyku albo (np. po włączeniu klawiszem bez ruchu myszy) środek okna.
     function focusPoint() {
       if (state.touch) {
         const r = state.read || { fx: 0.5, fy: 0.42 };
         return { x: r.fx * view.w, y: r.fy * view.h };
       }
-      return state.pointer;
+      return state.pointer || { x: view.w / 2, y: view.h * 0.42 };
     }
 
     function anchorAt(p) {
       const a = state.anchor;
-      if (!a || Math.hypot(p.x - a.x, p.y - a.y) > DEAD_ZONE) state.anchor = { x: p.x, y: p.y };
+      if (!a || Math.hypot(p.x - a.x, p.y - a.y) > prof().deadZone) state.anchor = { x: p.x, y: p.y };
       return state.anchor;
     }
 
     function hitAt(p) {
       const el = document.elementFromPoint(p.x, p.y);
       return outsideDemo(el) ? el : null;
+    }
+
+    function boxAt(cx, cy) {
+      const p = prof();
+      const w = Math.min(p.width, view.w - 16);
+      const h = Math.min(p.height, view.h - 16);
+      return { l: cx - w / 2, t: cy - h / 2, r: cx + w / 2, b: cy + h / 2 };
+    }
+
+    function stripAt(cy) {
+      const h = Math.min(prof().height, view.h - 16);
+      return { l: 0, t: cy - h / 2, r: view.w, b: cy + h / 2 };
     }
 
     function elementTarget(p) {
@@ -500,28 +581,24 @@ void main() {
       state.elementChain = chain;
       const el = chain[clamp(base + state.elementLevel, 0, chain.length - 1)];
       state.lastElement = el;
-      return { holes: [inflate(rectOf(el), state.profiles.element.pad)], look: look('element'), attached: 'content' };
+      return { holes: [inflate(rectOf(el), prof().pad)], look: look('element'), attached: 'content' };
     }
 
     function modeTarget(mode, p) {
       if (mode === 'spotlight') {
         const a = anchorAt(p);
-        const pr = state.profiles.spotlight;
-        const w = Math.min(pr.width, view.w - 16);
-        const h = Math.min(pr.height, view.h - 16);
-        return { holes: [{ l: a.x - w / 2, t: a.y - h / 2, r: a.x + w / 2, b: a.y + h / 2 }], look: look(mode), attached: 'pointer' };
+        return { holes: [boxAt(a.x, a.y)], look: look(mode), attached: 'pointer' };
       }
       if (mode === 'ruler') {
         const a = anchorAt(p);
-        const h = state.profiles.ruler.height;
-        return { holes: [{ l: 0, t: a.y - h / 2, r: view.w, b: a.y + h / 2 }], look: look(mode), attached: 'pointer' };
+        return { holes: [stripAt(a.y)], look: look(mode), attached: 'pointer' };
       }
       if (mode === 'text') {
         const hit = hitAt(p);
         const block = hit && textBlockOf(hit);
-        const sel = block && textSelection(block, state.unit, p);
+        const sel = block && textSelection(block, prof().unit, p);
         if (!sel) return null;
-        state.lastText = { block, unit: state.unit, index: sel.index };
+        state.lastText = { block, unit: prof().unit, index: sel.index };
         return { holes: sel.holes, look: look(mode), attached: 'content' };
       }
       if (mode === 'element') return elementTarget(p);
@@ -530,10 +607,24 @@ void main() {
       return section ? { holes: [windowRect(section)], look: look('window'), attached: 'content' } : null;
     }
 
-    function introTarget() {
-      const hit = document.elementFromPoint(view.w / 2, view.h * 0.35);
-      const section = hit && hit.closest('[data-window]');
-      return section ? { holes: [windowRect(section)], look: INTRO_LOOK, attached: 'content' } : null;
+    // Wskazówka: jasny przycisk "Przyciemnij tę stronę" razem z podpisem pod nim.
+    function cueTarget() {
+      if (!startButton || !visible(startButton)) return null;
+      const parts = [rectOf(startButton)];
+      for (const hint of document.querySelectorAll('[data-try-hint]')) {
+        if (!visible(hint)) continue;
+        const range = document.createRange();
+        range.selectNodeContents(hint);
+        const rects = clientRects(range);
+        if (rects.length) parts.push(union(rects));
+      }
+      return { holes: [inflate(union(parts), 14)], look: CUE_LOOK, attached: 'content' };
+    }
+
+    function resizeTarget() {
+      const r = state.resize;
+      const hole = state.mode === 'ruler' ? stripAt(r.cy) : boxAt(r.cx, r.cy);
+      return { holes: [hole], look: look(), attached: 'pointer' };
     }
 
     function pinnedTarget() {
@@ -543,24 +634,36 @@ void main() {
         const sel = textSelection(p.block, p.unit, { index: p.index });
         if (!sel) return null;
         state.lastText = { block: p.block, unit: p.unit, index: sel.index };
-        return { holes: sel.holes, look: look('text', p.unit), attached: 'content' };
+        return { holes: sel.holes, look: look('text'), attached: 'content' };
       }
       if (!p.el.isConnected || !visible(p.el)) return null;
       state.lastElement = p.el;
-      return { holes: [inflate(rectOf(p.el), state.profiles.element.pad)], look: look('element'), attached: 'content' };
+      return { holes: [inflate(rectOf(p.el), prof().pad)], look: look('element'), attached: 'content' };
     }
 
     function retarget() {
-      const p = focusPoint();
       let next = null;
-      if (state.pinned) next = pinnedTarget();
-      else if (state.intro || !p) next = introTarget();
-      else next = modeTarget(state.mode, p);
-      if (!next) return; // nic pod myszką: jasne pole zostaje, gdzie było
+      if (state.cue) next = cueTarget();
+      else if (state.resize) next = resizeTarget();
+      else if (state.pinned) next = pinnedTarget();
+      else next = modeTarget(state.mode, focusPoint());
+      const lookOf = (lk) => ({
+        feather: lk.feather, opacity: lk.opacity, dim: rgb(lk.dim), border: rgb(lk.border),
+        borderWidth: lk.borderWidth, borderOpacity: lk.borderOpacity, glow: lk.glow,
+      });
+      if (!next) {
+        // Nic pod myszką: jasne pole zostaje, gdzie było, ale z wyglądem bieżącego profilu.
+        if (state.target && !state.cue) {
+          const now = look();
+          Object.assign(state.target, lookOf(now));
+          for (const h of state.target.holes) h.radius = now.radius;
+        }
+        return;
+      }
+      const lk = next.look;
       state.target = {
-        holes: next.holes.map((h) => ({ ...h, radius: next.look.radius })),
-        feather: next.look.feather,
-        opacity: next.look.opacity,
+        holes: next.holes.map((h) => ({ ...h, radius: lk.radius })),
+        ...lookOf(lk),
         attached: next.attached,
       };
       if (state.pinned && state.pinned.scroll) {
@@ -580,10 +683,16 @@ void main() {
       }
     }
 
+    const copyLook = (g) => ({
+      holes: g.holes.map((h) => ({ ...h })),
+      feather: g.feather, opacity: g.opacity, dim: g.dim.slice(), border: g.border.slice(),
+      borderWidth: g.borderWidth, borderOpacity: g.borderOpacity, glow: g.glow,
+    });
+
     // Płynne przejście jak w programie: wykładnicze doganianie celu.
     function step(dt) {
       let moving = false;
-      const want = (state.on ? !state.peek : state.peek) ? 1 : 0;
+      const want = state.cue || dimmed() ? 1 : 0;
       if (reducedMotion.matches) state.vis = want;
       else if (state.vis < want) state.vis = Math.min(want, state.vis + dt / FADE);
       else if (state.vis > want) state.vis = Math.max(want, state.vis - dt / FADE);
@@ -592,12 +701,13 @@ void main() {
       const goal = state.target;
       if (!goal) return moving;
       if (!state.current || state.snap || reducedMotion.matches || state.vis === 0) {
-        state.current = { holes: goal.holes.map((h) => ({ ...h })), feather: goal.feather, opacity: goal.opacity };
+        state.current = copyLook(goal);
         state.snap = false;
         return moving;
       }
       const cur = state.current;
-      const k = 1 - Math.exp(-dt / SMOOTHING);
+      const tau = state.cue ? CUE_SMOOTHING : prof().smoothing;
+      const k = tau <= 0 ? 1 : 1 - Math.exp(-dt / tau);
       const aim = goal.holes.slice();
       while (aim.length < cur.holes.length) aim.push(aim[aim.length - 1]);
       while (cur.holes.length < aim.length) cur.holes.push({ ...cur.holes[cur.holes.length - 1] });
@@ -611,6 +721,13 @@ void main() {
       });
       approach(cur, 'feather', goal.feather, 0.25);
       approach(cur, 'opacity', goal.opacity, 0.003);
+      approach(cur, 'borderWidth', goal.borderWidth, 0.02);
+      approach(cur, 'borderOpacity', goal.borderOpacity, 0.003);
+      approach(cur, 'glow', goal.glow, 0.1);
+      for (let c = 0; c < 3; c++) {
+        approach(cur.dim, c, goal.dim[c], 0.002);
+        approach(cur.border, c, goal.border[c], 0.002);
+      }
       if (done && cur.holes.length > goal.holes.length) cur.holes.length = goal.holes.length;
       return moving || !done;
     }
@@ -618,7 +735,7 @@ void main() {
     function draw() {
       const cur = state.current;
       // Bez celu nic nie przyciemniamy (cała strona ciemna bez jasnego pola nikomu nie pomoże).
-      overlay.paint(cur ? cur.holes : [], cur ? cur.feather : 1, cur ? state.vis * cur.opacity : 0, view.dpr);
+      overlay.paint(cur ? cur.holes : [], cur, cur ? state.vis : 0, view.dpr);
     }
 
     let raf = 0;
@@ -654,52 +771,81 @@ void main() {
     }
 
     function modeHint(mode) {
-      if (state.touch) return mode === 'text' ? t('unit.' + state.unit) : '';
+      const unit = t('unit.' + prof().unit);
+      if (state.touch) return mode === 'text' ? unit : '';
       const key = t('key.name');
-      return mode === 'text' ? t('osd.modeHint.text', t('unit.' + state.unit), key) : t('osd.modeHint.' + mode, key);
+      return mode === 'text' ? t('osd.modeHint.text', unit, key) : t('osd.modeHint.' + mode, key);
     }
 
     // ---------------- Akcje ----------------
 
     function sync() {
-      const toggle = bar.querySelector('.demo-toggle');
-      toggle.setAttribute('aria-pressed', String(state.on));
-      for (const b of bar.querySelectorAll('[data-mode]')) b.setAttribute('aria-pressed', String(b.dataset.mode === state.mode));
-      for (const b of bar.querySelectorAll('[data-unit]')) b.setAttribute('aria-pressed', String(b.dataset.unit === state.unit));
+      bar.querySelector('.demo-toggle').setAttribute('aria-pressed', String(state.on));
+      for (const b of bar.querySelectorAll('[data-profile]')) b.setAttribute('aria-pressed', String(Number(b.dataset.profile) === state.profile));
+      for (const b of bar.querySelectorAll('[data-unit]')) b.setAttribute('aria-pressed', String(b.dataset.unit === prof().unit));
       bar.querySelector('.demo-units').hidden = state.mode !== 'text';
-      for (const c of document.querySelectorAll('[data-try-mode]')) c.setAttribute('aria-pressed', String(c.dataset.tryMode === state.mode));
-    }
-
-    function setOn(on, announce) {
-      state.on = on;
-      save();
-      sync();
-      if (on) { state.snap = true; retargetSoon(); } else wake();
-      if (announce) {
-        const hint = state.touch ? '' : t(on ? 'osd.on.hint' : 'osd.off.hint', t('key.name'));
-        osd(t(on ? 'osd.on' : 'osd.off'), hint);
+      const name = profileName(state.profile);
+      bar.querySelector('.demo-name').textContent = state.mode === prof().mode ? name : `${name} · ${t('mode.' + state.mode)}`;
+      for (const c of document.querySelectorAll('[data-try-profile]')) {
+        c.setAttribute('aria-pressed', String(state.on && Number(c.dataset.tryProfile) === state.profile));
+      }
+      if (startButton) {
+        const label = startButton.querySelector('[data-i18n]');
+        label.dataset.i18n = state.on ? 'try.stop' : 'try.start';
+        label.textContent = t(label.dataset.i18n);
       }
     }
 
-    function setMode(mode, announce) {
-      state.mode = mode;
+    function dismissCue() {
+      if (!state.cue) return;
+      state.cue = false;
+      state.cueSeen = true;
+      save();
+      retargetSoon();
+    }
+
+    function setOn(on, announce) {
+      dismissCue();
+      if (on && state.vis === 0) state.snap = true;
+      state.on = on;
+      if (on && !state.started) {
+        state.started = true;
+        bar.hidden = false;
+      }
+      sync();
+      retargetSoon();
+      if (announce) {
+        if (on) osd(t('osd.on'), profileName(state.profile));
+        else osd(t('osd.off'), state.touch ? '' : t('osd.off.hint', t('key.name')));
+      }
+    }
+
+    function selectProfile(i, announce) {
+      state.profile = i;
+      state.mode = prof().mode;
       state.pinned = null;
       state.anchor = null;
-      state.intro = false;
+      state.elementLevel = 0;
       save();
-      sync();
-      if (!state.on) setOn(true, false);
+      if (state.on) sync();
+      else setOn(true, false);
       retargetSoon();
-      if (announce) osd(t('mode.' + mode), modeHint(mode));
+      if (announce) osd(profileName(i), t('osd.profile', i + 1, t('mode.' + state.mode)));
+    }
+
+    function nextMode() {
+      state.mode = MODES[(MODES.indexOf(state.mode) + 1) % MODES.length];
+      state.pinned = null;
+      state.anchor = null;
+      sync();
+      retargetSoon();
+      osd(t('mode.' + state.mode), modeHint(state.mode));
     }
 
     function setUnit(unit, announce) {
-      state.unit = unit;
+      prof().unit = unit;
       if (state.pinned && state.pinned.kind === 'text') state.pinned = null;
-      if (state.mode !== 'text') setMode('text', false);
-      save();
       sync();
-      if (!state.on) setOn(true, false);
       retargetSoon();
       if (announce) osd(t('unit.' + unit), state.touch ? '' : t('osd.unit.hint'));
     }
@@ -707,7 +853,6 @@ void main() {
     function pin(sel) {
       state.pinned = sel;
       state.pinnedAt = state.pointer ? { ...state.pointer } : null;
-      state.intro = false;
       retargetSoon();
     }
 
@@ -725,9 +870,8 @@ void main() {
 
     // Prawy Ctrl + strzałka: następny lub poprzedni kawałek tekstu (albo element), bez ruszania myszką.
     function stepPiece(dir) {
-      if (!state.on) setOn(true, false);
       if (state.mode === 'text') {
-        const unit = state.unit;
+        const unit = prof().unit;
         const list = readable();
         const cur = state.pinned && state.pinned.kind === 'text' ? state.pinned : state.lastText;
         let block = null;
@@ -762,7 +906,7 @@ void main() {
     let elementWheel = 0;
     function wheel(notches, shiftKey) {
       const mode = state.mode;
-      const pr = state.profiles[mode];
+      const pr = prof();
       const opacity = mode === 'window' || (shiftKey && (mode === 'ruler' || mode === 'text' || mode === 'element'));
       if (opacity) {
         pr.opacity = clamp(Math.round((pr.opacity + 0.05 * notches) * 100) / 100, 0.05, 1);
@@ -772,7 +916,7 @@ void main() {
         if (Math.abs(unitWheel) < 0.9) return;
         const dir = Math.sign(unitWheel);
         unitWheel = 0;
-        setUnit(UNITS[clamp(UNITS.indexOf(state.unit) + dir, 0, UNITS.length - 1)], true);
+        setUnit(UNITS[clamp(UNITS.indexOf(pr.unit) + dir, 0, UNITS.length - 1)], true);
         return;
       } else if (mode === 'element') {
         elementWheel += notches;
@@ -797,6 +941,58 @@ void main() {
       retargetSoon();
     }
 
+    // Prawy Ctrl + przeciągnij: jak FocusController.BeginResize. Fragment stoi w miejscu, a ruch myszy w prawo
+    // i w dół go powiększa (gdy zaczniesz przy lewej lub górnej krawędzi: odwrotnie).
+    function sizeOsd() {
+      const p = prof();
+      osd(state.mode === 'ruler' ? t('osd.height', p.height) : t('osd.size', p.width, p.height), profileName(state.profile));
+    }
+
+    function beginResize(e) {
+      const cur = state.current && state.current.holes[0];
+      if (!cur) return false;
+      const p = prof();
+      const cx = (cur.l + cur.r) / 2;
+      const cy = (cur.t + cur.b) / 2;
+      state.resize = {
+        x: e.clientX, y: e.clientY, w: p.width, h: p.height, cx, cy,
+        sx: e.clientX < cx - (cur.r - cur.l) * 0.125 ? -1 : 1,
+        sy: e.clientY < cy - (cur.b - cur.t) * 0.125 ? -1 : 1,
+      };
+      state.pinned = null;
+      sizeOsd();
+      retargetSoon();
+      return true;
+    }
+
+    function moveResize(e) {
+      const r = state.resize;
+      const p = prof();
+      p.height = clamp(Math.round(r.h + 2 * (e.clientY - r.y) * r.sy), 16, 8000);
+      if (state.mode === 'spotlight') p.width = clamp(Math.round(r.w + 2 * (e.clientX - r.x) * r.sx), 40, 8000);
+      sizeOsd();
+      retargetSoon();
+    }
+
+    let swallowClick = false;
+    function endResize() {
+      state.resize = null;
+      state.anchor = null;
+      swallowClick = true;
+      setTimeout(() => { swallowClick = false; }, 0);
+      sizeOsd();
+      retargetSoon();
+    }
+
+    // Kliknięcie po przeciągnięciu nie trafia do strony (w programie też je zjadamy), więc Ctrl + klik
+    // nie otworzy linku w nowej karcie.
+    window.addEventListener('click', (e) => {
+      if (!swallowClick) return;
+      swallowClick = false;
+      e.preventDefault();
+      e.stopPropagation();
+    }, true);
+
     // ---------------- Klawisz Dismantle: prawy Ctrl ----------------
 
     const key = { down: false, combo: false, timer: 0 };
@@ -815,10 +1011,19 @@ void main() {
         }, HOLD_MS);
         return;
       }
+      // Każdy inny klawisz chowa wskazówkę (oprócz Enter i spacji na samym przycisku: ten go zaraz włączy).
+      const onStart = e.target === startButton && (e.key === 'Enter' || e.key === ' ');
+      if (state.cue && !onStart) dismissCue();
       if (!key.down) return;
       key.combo = true;
-      const name = (e.key || '').toLowerCase();
-      if (name === 'm') { e.preventDefault(); setMode(MODES[(MODES.indexOf(state.mode) + 1) % MODES.length], true); }
+      if (/^Digit[1-6]$/.test(e.code)) {
+        // Zwykle przeglądarka zabiera Ctrl + cyfrę na przełączanie kart; jeśli nie, działa jak w programie.
+        e.preventDefault();
+        selectProfile(Number(e.code.slice(5)) - 1, true);
+        return;
+      }
+      if (!dimmed()) return; // jak w programie: przy wyłączonym przyciemnianiu Ctrl + klawisz działa normalnie
+      if (e.code === 'KeyM') { e.preventDefault(); nextMode(); }
       else if (e.code === 'ArrowDown' || e.code === 'ArrowUp') { e.preventDefault(); stepPiece(e.code === 'ArrowDown' ? 1 : -1); }
     });
 
@@ -834,12 +1039,16 @@ void main() {
       key.down = false;
       clearTimeout(key.timer);
       endPeek();
+      if (state.resize) endResize();
     });
 
     window.addEventListener('wheel', (e) => {
+      if (state.cue) dismissCue();
       if (!key.down) return;
-      e.preventDefault(); // bez tego Ctrl + kółko powiększałoby stronę
       key.combo = true;
+      endPeek();
+      if (!dimmed()) return; // przeglądarka zrobi swoje (Ctrl + kółko powiększa stronę), jak programy pod nakładką
+      e.preventDefault();
       const raw = e.deltaY || e.deltaX;
       if (!raw) return;
       const scale = e.deltaMode === 1 ? 1 / 3 : e.deltaMode === 2 ? 1 : 1 / 100;
@@ -850,28 +1059,37 @@ void main() {
 
     window.addEventListener('pointermove', (e) => {
       if (e.pointerType === 'touch') return;
+      if (state.resize) { moveResize(e); return; }
       state.touch = false;
       state.pointer = { x: e.clientX, y: e.clientY };
       if (state.pinned && (!state.pinnedAt || Math.hypot(e.clientX - state.pinnedAt.x, e.clientY - state.pinnedAt.y) > 4)) state.pinned = null;
-      state.intro = false;
       if (active()) retargetSoon();
     }, { passive: true });
 
     let touchStart = null;
     window.addEventListener('pointerdown', (e) => {
-      if (key.down) key.combo = true; // prawy Ctrl + klik to nie krótkie naciśnięcie
+      // Wciśnięcie na przycisku "Przyciemnij" nie chowa wskazówki: kliknięcie od razu włączy demo.
+      if (state.cue && !(startButton && startButton.contains(e.target))) dismissCue();
+      if (key.down) {
+        key.combo = true; // prawy Ctrl + klik to nie krótkie naciśnięcie
+        const resizable = state.mode === 'spotlight' || state.mode === 'ruler';
+        if (e.pointerType === 'mouse' && e.button === 0 && dimmed() && resizable && beginResize(e)) {
+          e.preventDefault();
+          return;
+        }
+      }
       if (e.pointerType !== 'touch') return;
       state.touch = true;
       touchStart = { x: e.clientX, y: e.clientY };
-    }, { passive: true });
+    }, { passive: false });
 
     window.addEventListener('pointerup', (e) => {
+      if (state.resize) { endResize(); return; }
       if (e.pointerType !== 'touch' || !touchStart) return;
       const tap = Math.hypot(e.clientX - touchStart.x, e.clientY - touchStart.y) < 10;
       touchStart = null;
       if (!tap || !outsideDemo(e.target)) return;
       state.read = { fx: clamp(e.clientX / view.w, 0, 1), fy: clamp(e.clientY / view.h, 0.1, 0.9) };
-      state.intro = false;
       state.pinned = null;
       if (active()) retargetSoon();
     }, { passive: true });
@@ -881,7 +1099,7 @@ void main() {
       const dx = window.scrollX - scrollPos.x;
       const dy = window.scrollY - scrollPos.y;
       scrollPos = { x: window.scrollX, y: window.scrollY };
-      if (state.touch) state.intro = false;
+      if (state.cue) dismissCue();
       shift(-dx, -dy); // tekst przesunął się razem ze stroną
       if (active()) retargetSoon();
     }, { passive: true });
@@ -894,24 +1112,37 @@ void main() {
 
     if (window.ResizeObserver) new ResizeObserver(() => { if (active()) retargetSoon(); }).observe(document.body);
 
-    // Tab: fokus zawsze zostaje jasny, żeby było widać, gdzie jesteś.
+    // Tab: przy włączonym przyciemnianiu fokus zawsze zostaje jasny, żeby było widać, gdzie jesteś.
     document.addEventListener('focusin', (e) => {
       const el = e.target;
-      if (!(el instanceof Element) || !outsideDemo(el) || !el.matches(':focus-visible')) return;
+      if (!state.on || !(el instanceof Element) || !outsideDemo(el) || !el.matches(':focus-visible')) return;
       pin({ kind: 'element', el });
     });
 
-    // ---------------- Pasek i karty trybów ----------------
+    // ---------------- Przycisk, pasek i karty profili ----------------
 
+    if (startButton) startButton.addEventListener('click', () => setOn(!state.on, true));
     bar.querySelector('.demo-toggle').addEventListener('click', () => setOn(!state.on, true));
-    for (const b of bar.querySelectorAll('[data-mode]')) b.addEventListener('click', () => setMode(b.dataset.mode, true));
+    for (const b of bar.querySelectorAll('[data-profile]')) b.addEventListener('click', () => selectProfile(Number(b.dataset.profile), true));
     for (const b of bar.querySelectorAll('[data-unit]')) b.addEventListener('click', () => setUnit(b.dataset.unit, true));
-    for (const c of document.querySelectorAll('[data-try-mode]')) c.addEventListener('click', () => setMode(c.dataset.tryMode, true));
+    for (const c of document.querySelectorAll('[data-try-profile]')) {
+      c.disabled = false;
+      c.addEventListener('click', () => selectProfile(Number(c.dataset.tryProfile), true));
+    }
+
+    // Wskazówka tylko przy pierwszej wizycie i tylko wtedy, gdy przycisk jest na ekranie.
+    function showCue() {
+      if (state.cueSeen || state.on || state.cue || !startButton || !visible(startButton)) return;
+      const r = rectOf(startButton);
+      if (r.t < 0 || r.b > view.h || document.visibilityState !== 'visible') return;
+      state.cue = true;
+      state.snap = true;
+      retargetSoon();
+    }
 
     fit();
     sync();
-    bar.hidden = false;
-    retargetSoon();
+    setTimeout(showCue, CUE_DELAY);
     return { sync, wake, retargetSoon };
   }
 
