@@ -14,7 +14,8 @@ Address after publishing: https://kamilkozera.github.io/dismantle-website/
 | `assets/strings.js` | Polish texts and the messages the demo shows |
 | `assets/dismantle.js` | the dimming demo |
 | `assets/style.css` | styles |
-| `assets/*.png`, `assets/logo.svg` | logo, icons, social preview, settings screenshots |
+| `assets/logo.svg`, `assets/logo-32.svg` | the logo (copied from the app repo, `docs/brand/`); the 32 px pixel design is used in the header on standard screens |
+| `assets/*.png` | favicons (16 and 32 px pixel designs), the iPhone icon, social preview, settings screenshots |
 
 No build step, no external requests, no cookies, no tracking. The language, the last profile and whether the
 first-visit hint was shown are remembered in the browser's `localStorage`.
