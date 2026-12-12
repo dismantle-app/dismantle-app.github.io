@@ -6,7 +6,7 @@
   --card: #ffffff;
   --ink: #1b232b;
   --ink-soft: #4a5864;
-  --ink-faint: #6f7d88;
+  --ink-faint: #637079; /* 4,8:1 na tle strony (WCAG AA) */
   --line: #e6e0d4;
   --slate: #2e4756;
   --slate-dark: #22303b;
