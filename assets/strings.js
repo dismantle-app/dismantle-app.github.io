@@ -115,6 +115,7 @@ window.DISMANTLE_STRINGS = {
     'cta.facts': 'Około 55 MB · Bez uprawnień administratora · Usuniesz go w każdej chwili w Ustawieniach Windows',
 
     'footer.license': 'Licencja',
+    'footer.privacy': 'Prywatność',
     'footer.note': 'Ta strona nie używa ciasteczek ani śledzenia.',
 
     'bar.label': 'Przyciemnianie',
