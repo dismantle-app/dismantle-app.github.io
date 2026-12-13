@@ -12,6 +12,7 @@ at the root of the `dismantle-app` organization). It used to be at `kamilkozera.
 | File | What |
 |---|---|
 | `index.html` | the page; the English text lives here |
+| `privacy.html` | the privacy policy (English and Polish in the page itself), linked from the footer and from the extension's store listings |
 | `assets/strings.js` | Polish texts and the messages the demo shows |
 | `assets/dismantle.js` | the dimming demo |
 | `assets/style.css` | styles |
