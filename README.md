@@ -31,7 +31,7 @@ first-visit hint was shown are remembered in the browser's `localStorage`.
 - One whole sentence per action, with all the keys in it: "Hold Right Ctrl and keep tapping M."
 - Profile and mode names and the on-screen messages are the app's own words, so don't reword them only here.
 - Nothing is promised that isn't true for both versions: if the app and the extension differ, the text says which is
-  which.
+  which, by name: "The Windows app works everywhere", not "The app works everywhere".
 - In Polish, `dismantle.js` ties one-letter words ("w", "z", "i") to the next word, so they don't hang at the end of a
   line.
 
