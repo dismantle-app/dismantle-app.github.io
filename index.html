@@ -49,7 +49,7 @@
         <p class="lead readable" data-i18n="hero.lead">Dismantle dims everything except what you're reading right now. It's made for people with ADHD.</p>
         <div class="try demo-only">
           <button type="button" class="btn btn-primary" data-dim-start><span data-i18n="try.start">Dim this page</span></button>
-          <p class="try-hint readable only-pointer" data-try-hint data-i18n-html="try.hint">Try it here first. You can also tap <kbd>Right Ctrl</kbd>: this page works like the app.</p>
+          <p class="try-hint readable only-pointer" data-try-hint data-i18n-html="try.hint">Click, move your mouse, and you'll see what it does. <kbd>Right Ctrl</kbd> works too.</p>
           <p class="try-hint readable only-touch" data-try-hint data-i18n="try.touch">On a phone you can only see what it looks like. Dismantle itself runs on a computer.</p>
         </div>
         <div class="actions">
@@ -64,14 +64,14 @@
 
     <section class="section" data-window id="profiles">
       <div class="wrap">
-        <h2 class="readable" data-i18n="profiles.title">Six ready-made profiles</h2>
-        <p class="readable" data-i18n="profiles.lead">A profile is one way of dimming. The app starts with these six. Click one to try it on this page.</p>
+        <h2 class="readable" data-i18n="profiles.title">What should stay bright?</h2>
+        <p class="readable"><span data-i18n="profiles.lead">You have six profiles to choose from.</span> <span class="demo-only" data-i18n="profiles.try">Click one and try it right here.</span></p>
         <ol class="profiles">
           <li><button type="button" class="profile-card card" data-element data-try-profile="0" aria-pressed="false" disabled>
             <span class="profile-num" aria-hidden="true">1</span>
             <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="4" class="outline" /><circle cx="12" cy="12" r="2.2" class="fill" /></svg>
             <span class="profile-name" data-i18n="profile.outlined">Outlined spotlight</span>
-            <span class="profile-desc" data-i18n="profile.outlined.desc">A bright box follows the mouse, with a blue outline. This is the one you start with.</span>
+            <span class="profile-desc" data-i18n="profile.outlined.desc">A bright box with a blue outline follows your mouse. You'll start with this one.</span>
           </button></li>
           <li><button type="button" class="profile-card card" data-element data-try-profile="1" aria-pressed="false" disabled>
             <span class="profile-num" aria-hidden="true">2</span>
@@ -83,83 +83,47 @@
             <span class="profile-num" aria-hidden="true">3</span>
             <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="9" width="19" height="6" rx="2" class="fill" /><path d="M2.5 5h19M2.5 19h19" /></svg>
             <span class="profile-name" data-i18n="profile.ruler">Reading ruler</span>
-            <span class="profile-desc" data-i18n="profile.ruler.desc">A bright strip as wide as the window, for reading line by line.</span>
+            <span class="profile-desc" data-i18n="profile.ruler.desc">A bright strip from edge to edge. You read line by line.</span>
           </button></li>
           <li><button type="button" class="profile-card card" data-element data-try-profile="3" aria-pressed="false" disabled>
             <span class="profile-num" aria-hidden="true">4</span>
             <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="4" width="19" height="12" rx="2" class="fill" /><path d="M5 7h14M5 10h14M5 13h9M5 19.5h14" /></svg>
             <span class="profile-name" data-i18n="profile.paragraph">Paragraph under mouse</span>
-            <span class="profile-desc" data-i18n="profile.paragraph.desc">The paragraph under the mouse stays bright. Right Ctrl and the wheel switch to a sentence or a line.</span>
+            <span class="profile-desc" data-i18n="profile.paragraph.desc">Point at some text and the whole paragraph lights up. It can also be one sentence or one line.</span>
           </button></li>
           <li><button type="button" class="profile-card card" data-element data-try-profile="4" aria-pressed="false" disabled>
             <span class="profile-num" aria-hidden="true">5</span>
             <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3" /><rect x="8" y="8" width="8" height="8" rx="1.5" class="fill" /></svg>
             <span class="profile-name" data-i18n="profile.element">Element under mouse</span>
-            <span class="profile-desc" data-i18n="profile.element.desc">One image, table, cell or list item.</span>
+            <span class="profile-desc" data-i18n="profile.element.desc">Point at a picture, a table or a list, and only that stays bright.</span>
           </button></li>
           <li><button type="button" class="profile-card card" data-element data-try-profile="5" aria-pressed="false" disabled>
             <span class="profile-num" aria-hidden="true">6</span>
             <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4.5" width="18" height="15" rx="2" /><path d="M3 8.5h18" /></svg>
             <span class="profile-name" data-i18n="profile.window">Active window</span>
-            <span class="profile-desc" data-i18n="profile.window.desc">Only the window you work in stays bright. On this page: the section under the mouse.</span>
+            <span class="profile-desc" data-i18n="profile.window.desc">Only the window you're working in stays bright. Here and in the extension, it's the part of the page under your mouse.</span>
           </button></li>
         </ol>
-        <p class="readable note" data-i18n="profiles.note">In the app you switch profiles with Right Ctrl + 1 to 6 or in the tray menu. You can change them and add your own.</p>
+        <p class="readable note" data-i18n="profiles.note">You can set up each profile your way: the size, the color and how dark it gets. You can add your own, too.</p>
         <figure class="shot" data-element>
           <img src="assets/settings-profiles-en.png" width="1084" height="781" loading="lazy" alt="The Dismantle settings window: a list of profiles, a live preview and the five modes" data-i18n-alt="shots.alt" data-i18n-src="shots.src">
-          <figcaption class="readable" data-i18n="shots.caption">Profiles in the app's settings, with a live preview.</figcaption>
         </figure>
       </div>
     </section>
 
     <section class="section" data-window id="keys">
       <div class="wrap">
-        <h2 class="readable" data-i18n="key.title">One key: Right Ctrl</h2>
-        <p class="readable" data-i18n="key.lead">Everything starts with one key, so you don't hunt for menus while you read. In the app you can pick another key.</p>
+        <h2 class="readable" data-i18n="key.title">One key is enough</h2>
+        <p class="readable" data-i18n="key.lead">It's Right Ctrl, so you never have to stop reading and look for a menu. You can pick another key if you like.</p>
         <ul class="keys">
-          <li class="key-row" data-element><span class="combo"><kbd data-i18n="kbd.rctrl">Right Ctrl</kbd></span><span class="readable" data-i18n="key.tap">Tap: dimming on or off</span></li>
-          <li class="key-row" data-element><span class="combo"><kbd data-i18n="kbd.rctrl">Right Ctrl</kbd><span class="hold" data-i18n="kbd.hold">hold</span></span><span class="readable" data-i18n="key.hold">Hold: peek at the whole screen</span></li>
-          <li class="key-row" data-element><span class="combo"><kbd data-i18n="kbd.rctrl">Right Ctrl</kbd>+<kbd>M</kbd></span><span class="readable" data-i18n="key.mode">Next mode</span></li>
-          <li class="key-row" data-element><span class="combo"><kbd data-i18n="kbd.rctrl">Right Ctrl</kbd>+<kbd>↓</kbd><kbd>↑</kbd></span><span class="readable" data-i18n="key.next">Next or previous piece of text</span></li>
-          <li class="key-row" data-element><span class="combo"><kbd data-i18n="kbd.rctrl">Right Ctrl</kbd>+<span class="hold" data-i18n="kbd.wheel">wheel or drag</span></span><span class="readable" data-i18n="key.size">Bigger or smaller bright area</span></li>
-          <li class="key-row" data-element><span class="combo"><kbd data-i18n="kbd.rctrl">Right Ctrl</kbd>+<kbd>1…6</kbd></span><span class="readable" data-i18n="key.profiles">Switch profile (in the app only)</span></li>
+          <li class="key-row" data-element><strong class="readable" data-i18n="key.toggle">Turn it on or off</strong><span class="readable" data-i18n-html="key.toggle.do">Press <kbd>Right Ctrl</kbd>.</span></li>
+          <li class="key-row" data-element><strong class="readable" data-i18n="key.peek">Peek at the whole screen</strong><span class="readable" data-i18n-html="key.peek.do">Hold <kbd>Right Ctrl</kbd> down. Let go and it dims again.</span></li>
+          <li class="key-row" data-element><strong class="readable" data-i18n="key.size">Change the size of the box</strong><span class="readable" data-i18n-html="key.size.do">Hold <kbd>Right Ctrl</kbd> and scroll, or drag with your mouse.</span></li>
+          <li class="key-row" data-element><strong class="readable" data-i18n="key.mode">Switch from the box to a ruler or text</strong><span class="readable" data-i18n-html="key.mode.do">Hold <kbd>Right Ctrl</kbd> and keep tapping <kbd>M</kbd>.</span></li>
+          <li class="key-row" data-element><strong class="readable" data-i18n="key.next">Go to the next paragraph</strong><span class="readable" data-i18n-html="key.next.do">With a paragraph lit up, hold <kbd>Right Ctrl</kbd> and press <kbd>↓</kbd>.</span></li>
+          <li class="key-row" data-element><strong class="readable" data-i18n="key.profile">Switch to another profile</strong><span class="readable" data-i18n-html="key.profile.do">Hold <kbd>Right Ctrl</kbd> and press a number from 1 to 6. This only works in the Windows app.</span></li>
         </ul>
-        <p class="readable note" data-i18n="key.note">On this page everything works except Right Ctrl + a number: in a browser, Ctrl + a number switches tabs.</p>
-      </div>
-    </section>
-
-    <section class="section" data-window id="good-to-know">
-      <div class="wrap">
-        <h2 class="readable" data-i18n="know.title">Good to know before you download</h2>
-        <ul class="know">
-          <li data-element><p class="readable"><strong data-i18n="know.ocr">Text mode reads the screen.</strong> <span data-i18n="know.ocr.text">It uses the text recognition built into Windows (OCR), so it works in browsers, PDFs, Word, slides and chat apps, even on scanned pages. It needs a language with text recognition, which usually comes with your Windows language.</span></p></li>
-          <li data-element><p class="readable"><strong data-i18n="know.time">Sometimes it needs a moment.</strong> <span data-i18n="know.time.text">After you scroll, finding the text again takes up to about a second. Very small or decorative fonts can be misread. On this page the text comes straight from the page, so here it's instant.</span></p></li>
-          <li data-element><p class="readable"><strong data-i18n="know.private">Private.</strong> <span data-i18n="know.private.text">Nothing leaves your computer: no account, no internet, no tracking.</span></p></li>
-          <li data-element><p class="readable"><strong data-i18n="know.light">Light.</strong> <span data-i18n="know.light.text">The graphics card draws the dimming. It never blocks the mouse, and while it's off the app uses no CPU.</span></p></li>
-          <li data-element><p class="readable"><strong data-i18n="know.capture">Not in screenshots.</strong> <span data-i18n="know.capture.text">The dimming is hidden from screen capture, so it doesn't get in the way of text recognition. That's why screenshots and screen sharing don't show it.</span></p></li>
-        </ul>
-      </div>
-    </section>
-
-    <section class="section" data-window id="faq">
-      <div class="wrap">
-        <h2 class="readable" data-i18n="faq.title">Questions</h2>
-        <details data-element>
-          <summary class="readable" data-i18n="faq.free.q">Is it really free?</summary>
-          <p class="readable" data-i18n-html="faq.free.a">Yes, for personal use and for schools, charities and public institutions (PolyForm Noncommercial license). Using it at work in a company? <a href="https://github.com/dismantle-app/dismantle-windows/issues/new?title=Commercial%20license">Ask about a commercial license</a>, which supports further development.</p>
-        </details>
-        <details data-element>
-          <summary class="readable" data-i18n="faq.q5">Windows warns about an unknown publisher. Is it safe?</summary>
-          <p class="readable" data-i18n="faq.a5">Dismantle isn't signed with a paid certificate yet, so Windows SmartScreen may warn the first time you run it. Click More info, then Run anyway. The whole source code is public on GitHub, and the app doesn't connect to the internet.</p>
-        </details>
-        <details data-element>
-          <summary class="readable" data-i18n="faq.q2">Does it read my screen?</summary>
-          <p class="readable" data-i18n="faq.a2">Only in the text mode, and only on your computer. The recognized text stays in memory and is not sent anywhere.</p>
-        </details>
-        <details data-element>
-          <summary class="readable" data-i18n="faq.remove.q">How do I remove it?</summary>
-          <p class="readable" data-i18n="faq.remove.a">In Windows Settings, open Apps, find Dismantle and choose Uninstall.</p>
-        </details>
+        <p class="readable note demo-only" data-i18n="key.note">Everything except the numbers works on this page. Just dim it first.</p>
       </div>
     </section>
 
@@ -173,7 +137,7 @@
             <p class="readable" data-i18n="get.web.text">The extension works on web pages. It finds the paragraph under your mouse right away.</p>
             <p class="limit readable" data-i18n="get.web.limit">For PDFs and Google Docs, get the app instead.</p>
             <a class="btn btn-primary" href="https://chromewebstore.google.com/detail/madpminiehellgphmgigjhpnglcecdfn" data-i18n="hero.chrome">Add to Chrome</a>
-            <p class="facts readable" data-i18n="get.web.facts">You can add it to Edge too, from the same store.</p>
+            <p class="facts readable" data-i18n="get.web.facts">The same button works in Edge.</p>
           </div>
           <div class="get-card card" data-element>
             <h3 class="readable" data-i18n="get.app">Everywhere</h3>
@@ -186,6 +150,44 @@
         </div>
       </div>
     </section>
+
+    <section class="section" data-window id="faq">
+      <div class="wrap">
+        <h2 class="readable" data-i18n="faq.title">Questions</h2>
+        <details data-element>
+          <summary class="readable" data-i18n="faq.free.q">Is it really free?</summary>
+          <p class="readable" data-i18n-html="faq.free.a">Yes, if it's for yourself, a school, a charity or a public office. Want to use it at your company? <a href="https://github.com/dismantle-app/dismantle-windows/issues/new?title=Commercial%20license">Ask about a license</a>.</p>
+        </details>
+        <details data-element>
+          <summary class="readable" data-i18n="faq.see.q">Does Dismantle see what I'm reading?</summary>
+          <p class="readable" data-i18n-html="faq.see.a">Only on your computer, so it can find the text under your mouse. None of it is ever sent anywhere. You can read more on the <a href="privacy.html">privacy page</a>.</p>
+        </details>
+        <details data-element>
+          <summary class="readable" data-i18n="faq.slow.q">Will it slow my computer down?</summary>
+          <p class="readable" data-i18n-html="faq.slow.a">It shouldn't. The graphics card draws the dimming, and when you turn it off, Dismantle just waits for the key.</p>
+        </details>
+        <details data-element>
+          <summary class="readable" data-i18n="faq.share.q">Will others see the dimming when I share my screen?</summary>
+          <p class="readable" data-i18n-html="faq.share.a">Not with the Windows app. Only you can see it, and it doesn't show up in screenshots either. The extension dims the page itself, so people will see that.</p>
+        </details>
+        <details data-element>
+          <summary class="readable" data-i18n="faq.work.q">Will it work on my computer?</summary>
+          <p class="readable" data-i18n-html="faq.work.a">The app runs on Windows 11 and on Windows 10 version 2004 or newer (64-bit). The extension only needs Chrome or Edge. It installs on Mac and Linux too, but it hasn't been properly tested there yet. There's no phone version.</p>
+        </details>
+        <details data-element>
+          <summary class="readable" data-i18n="faq.warn.q">Windows warns about an unknown publisher. Is it safe?</summary>
+          <p class="readable" data-i18n-html="faq.warn.a">Yes. Windows does this with apps that don't have a paid signature, and Dismantle doesn't have one yet. Click More info, then Run anyway. The app's code is public <a href="https://github.com/dismantle-app/dismantle-windows">on GitHub</a>, so anyone can check it.</p>
+        </details>
+        <details data-element>
+          <summary class="readable" data-i18n="faq.both.q">Can I have both the app and the extension?</summary>
+          <p class="readable" data-i18n-html="faq.both.a">Yes, just give them different keys. At first, both react to Right Ctrl.</p>
+        </details>
+        <details data-element>
+          <summary class="readable" data-i18n="faq.remove.q">How do I remove it?</summary>
+          <p class="readable" data-i18n-html="faq.remove.a">The app: open Windows Settings, go to Apps, find Dismantle and click Uninstall. The extension: right-click its icon and choose Remove from Chrome.</p>
+        </details>
+      </div>
+    </section>
   </main>
 
   <footer class="site-footer" data-window>
@@ -194,7 +196,7 @@
       <a href="https://github.com/dismantle-app/dismantle-windows/blob/main/LICENSE" data-i18n="footer.license">License</a>
       <a href="privacy.html" data-i18n="footer.privacy">Privacy</a>
       <a href="https://github.com/dismantle-app/dismantle-windows">GitHub</a>
-      <span class="footer-note" data-i18n="footer.note">This website uses no cookies and no tracking.</span>
+      <span class="footer-note" data-i18n="footer.note">This website has no cookies and no tracking.</span>
       <span class="footer-note" data-i18n="footer.chrome">Google Chrome is a trademark of Google LLC.</span>
     </div>
   </footer>
