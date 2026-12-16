@@ -78,7 +78,9 @@ html:not(.demo-ready) .demo-only { display: none !important; }
 
 .hero { padding: 64px 0 48px; }
 .lead { font-size: clamp(19px, 2.2vw, 22px); color: var(--ink-soft); max-width: 640px; }
+.which { font-size: 16px; color: var(--ink-soft); margin: 12px 0 0; max-width: 560px; }
 .facts { font-size: 15px; color: var(--ink-faint); margin-top: 14px; }
+.which + .download-note, .which ~ .facts { margin-top: 8px; }
 .download-note { font-size: 15px; color: var(--ink-soft); margin-top: 12px; }
 
 .actions { display: flex; flex-wrap: wrap; gap: 12px; margin: 26px 0 4px; }
@@ -162,7 +164,14 @@ summary::after { content: "+"; float: right; color: var(--ink-faint); font-weigh
 details[open] summary::after { transform: rotate(45deg); }
 details p { margin: 8px 0 4px; }
 
-.cta { text-align: left; padding-bottom: 96px; }
+/* Wtyczka czy program: dwie równe karty, przyciski na jednej wysokości. */
+.get { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; margin-top: 24px; }
+.get-card { display: flex; flex-direction: column; align-items: flex-start; padding: 22px 22px 18px; }
+.get-card p { font-size: 17px; margin: 6px 0 0; }
+.get-card .limit { margin-bottom: 20px; }
+.get-card .btn { margin-top: auto; }
+.get-card .facts, .get-card .download-note { font-size: 15px; margin-top: 12px; }
+.get-card .facts { color: var(--ink-faint); }
 
 .site-footer { border-top: 1px solid var(--line); padding: 28px 0 120px; font-size: 15px; color: var(--ink-faint); }
 .footer-row { display: flex; flex-wrap: wrap; gap: 8px 22px; align-items: center; }

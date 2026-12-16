@@ -4,12 +4,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Dismantle: read one thing at a time</title>
-  <meta name="description" content="Dismantle dims everything on your Windows screen except what you're reading: one line, one sentence or one paragraph. Made for people with ADHD.">
+  <meta name="description" content="Dismantle dims everything except what you're reading: a line, a sentence or a paragraph. Made for people with ADHD. A Chrome extension and a Windows app.">
   <meta name="color-scheme" content="light">
   <meta name="theme-color" content="#1E2730">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Dismantle: read one thing at a time">
-  <meta property="og:description" content="Dims everything on your screen except what you're reading. Made for people with ADHD.">
+  <meta property="og:description" content="Dims everything except what you're reading. Made for people with ADHD. For Chrome and Windows.">
   <meta property="og:url" content="https://dismantle-app.github.io/">
   <meta property="og:image" content="https://dismantle-app.github.io/assets/social-preview.png">
   <meta property="og:image:width" content="1280">
@@ -46,17 +46,19 @@
     <section class="hero" data-window>
       <div class="wrap">
         <h1 class="readable" data-i18n="hero.title">Read one thing at a time.</h1>
-        <p class="lead readable" data-i18n="hero.lead">Dismantle is a Windows app made for people with ADHD. It dims your screen and keeps only what you're reading bright.</p>
+        <p class="lead readable" data-i18n="hero.lead">Dismantle dims everything except what you're reading right now. It's made for people with ADHD.</p>
         <div class="try demo-only">
           <button type="button" class="btn btn-primary" data-dim-start><span data-i18n="try.start">Dim this page</span></button>
           <p class="try-hint readable only-pointer" data-try-hint data-i18n-html="try.hint">Try it here first. You can also tap <kbd>Right Ctrl</kbd>: this page works like the app.</p>
-          <p class="try-hint readable only-touch" data-try-hint data-i18n="try.touch">On a phone you can try the idea here. The app itself runs on Windows PCs.</p>
+          <p class="try-hint readable only-touch" data-try-hint data-i18n="try.touch">On a phone you can only see what it looks like. Dismantle itself runs on a computer.</p>
         </div>
         <div class="actions">
+          <a class="btn btn-quiet" href="https://chromewebstore.google.com/detail/madpminiehellgphmgigjhpnglcecdfn" data-i18n="hero.chrome">Add to Chrome</a>
           <a class="btn btn-quiet" href="https://github.com/dismantle-app/dismantle-windows/releases/latest/download/Dismantle-setup.exe" data-download data-i18n="hero.download">Download for Windows</a>
         </div>
-        <p class="download-note readable" data-download-note hidden data-i18n="download.note">The download has started. If Windows warns that the publisher is unknown, click More info, then Run anyway.</p>
-        <p class="facts readable" data-i18n="hero.facts">Free for personal use · Windows 10 and 11 · No account, works offline</p>
+        <p class="which readable" data-i18n="hero.which">The extension works on web pages in Chrome. The app works everywhere, even in Word, PDFs and scans.</p>
+        <p class="download-note readable" data-download-note hidden data-i18n="download.note">It's downloading now. If Windows warns about an unknown publisher, click More info, then Run anyway.</p>
+        <p class="facts readable" data-i18n="hero.facts">Free for personal use. No account, no ads.</p>
       </div>
     </section>
 
@@ -130,7 +132,6 @@
       <div class="wrap">
         <h2 class="readable" data-i18n="know.title">Good to know before you download</h2>
         <ul class="know">
-          <li data-element><p class="readable"><strong data-i18n="know.windows">Windows only.</strong> <span data-i18n="know.windows.text">Windows 10 (version 2004 or newer) or Windows 11, 64-bit. There's no Mac, Linux or phone version yet.</span></p></li>
           <li data-element><p class="readable"><strong data-i18n="know.ocr">Text mode reads the screen.</strong> <span data-i18n="know.ocr.text">It uses the text recognition built into Windows (OCR), so it works in browsers, PDFs, Word, slides and chat apps, even on scanned pages. It needs a language with text recognition, which usually comes with your Windows language.</span></p></li>
           <li data-element><p class="readable"><strong data-i18n="know.time">Sometimes it needs a moment.</strong> <span data-i18n="know.time.text">After you scroll, finding the text again takes up to about a second. Very small or decorative fonts can be misread. On this page the text comes straight from the page, so here it's instant.</span></p></li>
           <li data-element><p class="readable"><strong data-i18n="know.private">Private.</strong> <span data-i18n="know.private.text">Nothing leaves your computer: no account, no internet, no tracking.</span></p></li>
@@ -162,15 +163,27 @@
       </div>
     </section>
 
-    <section class="section cta" data-window id="download">
+    <section class="section" data-window id="download">
       <div class="wrap">
-        <h2 class="readable" data-i18n="cta.title">Ready to try it?</h2>
-        <p class="readable" data-i18n="cta.text">Download it, tap Right Ctrl, and read one piece at a time.</p>
-        <div class="actions">
-          <a class="btn btn-primary" href="https://github.com/dismantle-app/dismantle-windows/releases/latest/download/Dismantle-setup.exe" data-download data-i18n="hero.download">Download for Windows</a>
+        <h2 class="readable" data-i18n="get.title">Extension or app?</h2>
+        <p class="readable" data-i18n="get.lead">They do the same thing in different places. Where do you read the most?</p>
+        <div class="get">
+          <div class="get-card card" data-element>
+            <h3 class="readable" data-i18n="get.web">In the browser</h3>
+            <p class="readable" data-i18n="get.web.text">The extension works on web pages. It finds the paragraph under your mouse right away.</p>
+            <p class="limit readable" data-i18n="get.web.limit">For PDFs and Google Docs, get the app instead.</p>
+            <a class="btn btn-primary" href="https://chromewebstore.google.com/detail/madpminiehellgphmgigjhpnglcecdfn" data-i18n="hero.chrome">Add to Chrome</a>
+            <p class="facts readable" data-i18n="get.web.facts">You can add it to Edge too, from the same store.</p>
+          </div>
+          <div class="get-card card" data-element>
+            <h3 class="readable" data-i18n="get.app">Everywhere</h3>
+            <p class="readable" data-i18n="get.app.text">The Windows app works in Word, PDFs, slides and chats. It can even handle scans.</p>
+            <p class="limit readable" data-i18n="get.app.limit">It reads the text off your screen, so it needs a moment to catch up after you scroll. Very small print can trip it up.</p>
+            <a class="btn btn-primary" href="https://github.com/dismantle-app/dismantle-windows/releases/latest/download/Dismantle-setup.exe" data-download data-i18n="hero.download">Download for Windows</a>
+            <p class="facts readable" data-i18n="get.app.facts">About 55 MB, no admin password needed.</p>
+            <p class="download-note readable" data-download-note hidden data-i18n="download.note">It's downloading now. If Windows warns about an unknown publisher, click More info, then Run anyway.</p>
+          </div>
         </div>
-        <p class="download-note readable" data-download-note hidden data-i18n="download.note">The download has started. If Windows warns that the publisher is unknown, click More info, then Run anyway.</p>
-        <p class="facts readable" data-i18n="cta.facts">About 55 MB · No admin rights needed · Remove it any time in Windows Settings</p>
       </div>
     </section>
   </main>
@@ -182,6 +195,7 @@
       <a href="privacy.html" data-i18n="footer.privacy">Privacy</a>
       <a href="https://github.com/dismantle-app/dismantle-windows">GitHub</a>
       <span class="footer-note" data-i18n="footer.note">This website uses no cookies and no tracking.</span>
+      <span class="footer-note" data-i18n="footer.chrome">Google Chrome is a trademark of Google LLC.</span>
     </div>
   </footer>
 
