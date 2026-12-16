@@ -124,6 +124,8 @@
     const table = STRINGS[state.lang] || {};
     let s = key in table ? table[key] : key in EN ? EN[key] : (STRINGS.en || {})[key];
     if (s == null) s = key;
+    // Po polsku "w", "z" czy "i" nie zostaje samo na końcu wiersza: łączy się z następnym słowem twardą spacją.
+    if (state.lang === 'pl') s = s.replace(/(^|[\s(])((?:[aiouwz] )+)/gi, (_, before, words) => before + words.replace(/ /g, '\u00a0'));
     return s.replace(/\{(\d)\}/g, (_, i) => String(args[Number(i)] ?? ''));
   }
 
@@ -319,7 +321,7 @@
 
   // ---------------- Elementy i okna ----------------
 
-  const ELEMENT_PICK = '[data-element], [data-window], a, button, summary, img, figure, h1, h2, h3, p, li, .readable, .combo';
+  const ELEMENT_PICK = '[data-element], [data-window], a, button, summary, img, figure, h1, h2, h3, p, li, .readable';
 
   function windowRect(section) {
     const s = rectOf(section);
@@ -793,6 +795,13 @@ void main() {
         const label = startButton.querySelector('[data-i18n]');
         label.dataset.i18n = state.on ? 'try.stop' : 'try.start';
         label.textContent = t(label.dataset.i18n);
+        // Podpis pod przyciskiem mówi, co zrobić teraz: najpierw jak włączyć, potem jak wyłączyć.
+        const hint = document.querySelector('[data-i18n-html^="try.hint"]');
+        const key = state.on ? 'try.hint.on' : 'try.hint';
+        if (hint && hint.dataset.i18nHtml !== key) {
+          hint.dataset.i18nHtml = key;
+          hint.innerHTML = t(key);
+        }
       }
     }
 
